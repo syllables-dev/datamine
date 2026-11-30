@@ -3352,7 +3352,7 @@ class vc extends Tt {
   _storefrontIdentifier;
   _dynamicUserToken = nt(B.USER_TOKEN);
   updateUserTokenFromStorage(e) {
-    this.realm === te.TV && delete this._cids[this.cidNamespace];
+    this.realm === te.TV && (this._cids = {});
     const t = this.reflector?.requestsComplete;
     this._setUserTokenFromStorage(e);
     const r = this.reflector?.requestsComplete;
