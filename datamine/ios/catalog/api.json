@@ -2886,7 +2886,11 @@
      "{x}"
     ],
     "restrict": [
-     "{x}"
+     ","
+    ],
+    "restrict[siri]": [
+     "internalBuild",
+     "internalBuild,internalBuild"
     ],
     "rid": [
      "{none}"
@@ -2947,7 +2951,11 @@
      "{x}"
     ],
     "with": [
-     "{x}"
+     ","
+    ],
+    "with[siri]": [
+     "internalBuild",
+     "internalBuild,internalBuild"
     ],
     "{x}": [
      "",
@@ -13527,6 +13535,18 @@
     "PodcastsFoundation:PodcastsFoundation.ContentRating"
    ]
   },
+  "restrict[siri]": {
+   "values": [
+    "internalBuild",
+    "internalBuild,internalBuild",
+    "{dynamic}"
+   ],
+   "images": [
+    "OmniSearch"
+   ],
+   "templates": [],
+   "domains": []
+  },
   "revision": {
    "values": [
     "{dynamic}"
@@ -14182,6 +14202,18 @@
    "templates": [],
    "domains": []
   },
+  "with[siri]": {
+   "values": [
+    "internalBuild",
+    "internalBuild,internalBuild",
+    "{dynamic}"
+   ],
+   "images": [
+    "OmniSearch"
+   ],
+   "templates": [],
+   "domains": []
+  },
   "{x}[{x}]": {
    "values": [],
    "images": [],
@@ -14321,7 +14353,8 @@
    "NewsLiveActivitiesCore"
   ],
   "/{unknown}": [
-   "Music"
+   "Music",
+   "OmniSearch"
   ],
   "/{unknown}/apps": [
    "MigrationKit"

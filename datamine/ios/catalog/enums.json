@@ -2938,73 +2938,6 @@
    "matchCriteria",
    "template"
   ],
-  "OmniSearch:OmniSearch.MCADomain": [
-   "music",
-   "apps",
-   "podcasts",
-   "videos"
-  ],
-  "OmniSearch:OmniSearch.MCARole": [
-   "user",
-   "assistant"
-  ],
-  "OmniSearch:OmniSearch.MCAQueryRequest.CodingKeys": [
-   "responseMode",
-   "context",
-   "input"
-  ],
-  "OmniSearch:OmniSearch.MCAQueryContext.CodingKeys": [
-   "version",
-   "domains",
-   "continue"
-  ],
-  "OmniSearch:OmniSearch.MCAChatRequest.CodingKeys": [
-   "responseMode",
-   "conversation",
-   "messages"
-  ],
-  "OmniSearch:OmniSearch.MCAConversationInit.CodingKeys": [
-   "sharedContext",
-   "version",
-   "domains",
-   "continue"
-  ],
-  "OmniSearch:OmniSearch.MCAConversationContinue.CodingKeys": [
-   "id",
-   "lastMessage"
-  ],
-  "OmniSearch:OmniSearch.MCARequestContent.ContentCodingKeys": [
-   "type",
-   "text"
-  ],
-  "OmniSearch:OmniSearch.MCAEntityReference.Kind": [
-   "songs",
-   "albums",
-   "playlists",
-   "artists",
-   "stations",
-   "videos",
-   "movies",
-   "shows",
-   "episodes",
-   "apps"
-  ],
-  "OmniSearch:OmniSearch.MCAResponseContent.TypeCodingKey": [
-   "type"
-  ],
-  "OmniSearch:OmniSearch.MCAResponseStatus": [
-   "success",
-   "error"
-  ],
-  "OmniSearch:OmniSearch.MCASSEEventType": [
-   "response-start",
-   "message-content",
-   "thought",
-   "content",
-   "response-finish",
-   "failure",
-   "error"
-  ],
   "OmniSearch:OmniSearch.SearchEntityTypeIdentifier.CodingKeys": [
    "bundleId",
    "typeName",
@@ -3099,6 +3032,73 @@
    "typoFullName",
    "typo",
    "compoundWord"
+  ],
+  "OmniSearch:OmniSearch.MCADomain": [
+   "music",
+   "apps",
+   "podcasts",
+   "videos"
+  ],
+  "OmniSearch:OmniSearch.MCARole": [
+   "user",
+   "assistant"
+  ],
+  "OmniSearch:OmniSearch.MCAQueryRequest.CodingKeys": [
+   "responseMode",
+   "context",
+   "input"
+  ],
+  "OmniSearch:OmniSearch.MCAQueryContext.CodingKeys": [
+   "version",
+   "domains",
+   "continue"
+  ],
+  "OmniSearch:OmniSearch.MCAChatRequest.CodingKeys": [
+   "responseMode",
+   "conversation",
+   "messages"
+  ],
+  "OmniSearch:OmniSearch.MCAConversationInit.CodingKeys": [
+   "sharedContext",
+   "version",
+   "domains",
+   "continue"
+  ],
+  "OmniSearch:OmniSearch.MCAConversationContinue.CodingKeys": [
+   "id",
+   "lastMessage"
+  ],
+  "OmniSearch:OmniSearch.MCARequestContent.ContentCodingKeys": [
+   "type",
+   "text"
+  ],
+  "OmniSearch:OmniSearch.MCAEntityReference.Kind": [
+   "songs",
+   "albums",
+   "playlists",
+   "artists",
+   "stations",
+   "videos",
+   "movies",
+   "shows",
+   "episodes",
+   "apps"
+  ],
+  "OmniSearch:OmniSearch.MCAResponseContent.TypeCodingKey": [
+   "type"
+  ],
+  "OmniSearch:OmniSearch.MCAResponseStatus": [
+   "success",
+   "error"
+  ],
+  "OmniSearch:OmniSearch.MCASSEEventType": [
+   "response-start",
+   "message-content",
+   "thought",
+   "content",
+   "response-finish",
+   "failure",
+   "error"
   ],
   "OmniSearch:OmniSearch.SearchHomeScope": [
    "specific",

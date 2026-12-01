@@ -1,19 +1,97 @@
 {
   "from": {
-    "build": "24C5049d",
-    "ipsw": "https://updates.cdn-apple.com/2026FallSeed/a217e301-8467-4db5-944b-2740fee1ca46/iPhone18,1_27.3_24C5049d_Restore.ipsw",
-    "released": "2026-11-16",
-    "version": "27.3 beta 2"
-  },
-  "to": {
     "build": "24C5049f",
     "ipsw": "https://updates.cdn-apple.com/2026FallSeed/16c23a21-fe9c-457b-985a-700d1e7129dc/iPhone18,1_27.3_24C5049f_Restore.ipsw",
     "released": "2026-11-19",
     "version": "27.3 beta 2"
   },
-  "gained": [],
-  "removed": [],
+  "to": {
+    "build": "24C5058a",
+    "ipsw": "https://updates.cdn-apple.com/2026FallSeed/5899058e-f608-449d-936b-576be42e8fc3/iPhone18,1_27.3_24C5058a_Restore.ipsw",
+    "released": "2026-11-30",
+    "version": "27.3 beta 3"
+  },
+  "gained": [
+    [
+      "param",
+      "restrict[siri]",
+      ""
+    ],
+    [
+      "value",
+      "restrict[siri]",
+      "internalBuild"
+    ],
+    [
+      "value",
+      "restrict[siri]",
+      "internalBuild,internalBuild"
+    ],
+    [
+      "param",
+      "with[siri]",
+      ""
+    ],
+    [
+      "value",
+      "with[siri]",
+      "internalBuild"
+    ],
+    [
+      "value",
+      "with[siri]",
+      "internalBuild,internalBuild"
+    ],
+    [
+      "flag",
+      "Home/HomePodAppleIntelligenceSupport",
+      ""
+    ],
+    [
+      "flag-state",
+      "Home/HomePodAppleIntelligenceSupport",
+      "DevelopmentPhase=FeatureComplete"
+    ],
+    [
+      "flag",
+      "IntelligenceFlow/SettingsPlannerTools",
+      ""
+    ],
+    [
+      "flag-state",
+      "IntelligenceFlow/SettingsPlannerTools",
+      "DevelopmentPhase=FeatureComplete"
+    ],
+    [
+      "flag",
+      "IntelligenceFlow/SyncBulkEntityIdentifiers",
+      ""
+    ],
+    [
+      "flag-state",
+      "IntelligenceFlow/SyncBulkEntityIdentifiers",
+      "DevelopmentPhase=FeatureComplete"
+    ]
+  ],
+  "removed": [
+    [
+      "flag",
+      "IntelligenceFlow/MultiUserGuardFlows",
+      ""
+    ],
+    [
+      "flag-state",
+      "IntelligenceFlow/MultiUserGuardFlows",
+      "DevelopmentPhase=FeatureComplete"
+    ]
+  ],
   "covered": [],
-  "unexplained": [],
+  "unexplained": [
+    [
+      "flag-state",
+      "TVApp/rhodes",
+      "DevelopmentPhase=FeatureComplete"
+    ]
+  ],
   "movedTypes": []
 }

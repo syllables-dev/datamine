@@ -1421,6 +1421,12 @@
     "DevelopmentPhase": "FeatureComplete"
    }
   },
+  "Home/HomePodAppleIntelligenceSupport": {
+   "images": [],
+   "declared": {
+    "DevelopmentPhase": "FeatureComplete"
+   }
+  },
   "Home/HomePodTopCap": {
    "images": [],
    "declared": {
@@ -1968,12 +1974,6 @@
     "DevelopmentPhase": "FeatureComplete"
    }
   },
-  "IntelligenceFlow/MultiUserGuardFlows": {
-   "images": [],
-   "declared": {
-    "DevelopmentPhase": "FeatureComplete"
-   }
-  },
   "IntelligenceFlow/NativeXPCSessionMessageEncoding": {
    "images": [],
    "declared": {
@@ -2091,6 +2091,12 @@
     "OmniSearch"
    ]
   },
+  "IntelligenceFlow/SettingsPlannerTools": {
+   "images": [],
+   "declared": {
+    "DevelopmentPhase": "FeatureComplete"
+   }
+  },
   "IntelligenceFlow/SharedUserContextFetch": {
    "images": [],
    "declared": {
@@ -2110,6 +2116,12 @@
    }
   },
   "IntelligenceFlow/SpotlightSmartSnippet": {
+   "images": [],
+   "declared": {
+    "DevelopmentPhase": "FeatureComplete"
+   }
+  },
+  "IntelligenceFlow/SyncBulkEntityIdentifiers": {
    "images": [],
    "declared": {
     "DevelopmentPhase": "FeatureComplete"
@@ -5312,10 +5324,7 @@
   "TVApp/rhodes": {
    "images": [
     "VideosUI"
-   ],
-   "declared": {
-    "DevelopmentPhase": "FeatureComplete"
-   }
+   ]
   },
   "TVApp/saturn": {
    "images": [
