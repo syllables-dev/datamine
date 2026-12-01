@@ -1706,6 +1706,7 @@
     "https://music.apple.com/",
     "https://music.apple.com/WebObjects/MZStore.woa/wa/viewGrouping?cc={}&id={}",
     "https://music.apple.com/replay",
+    "https://music.apple.com/replay/all-time-insights",
     "https://music.apple.com/{}/library/artists/{id}",
     "https://music.apple.com/{}/new/top-charts",
     "https://music.apple.com/{}/new/top-charts/{}",
