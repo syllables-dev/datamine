@@ -1,97 +1,19 @@
 {
   "from": {
-    "build": "24C5049f",
-    "ipsw": "https://updates.cdn-apple.com/2026FallSeed/16c23a21-fe9c-457b-985a-700d1e7129dc/iPhone18,1_27.3_24C5049f_Restore.ipsw",
-    "released": "2026-11-19",
-    "version": "27.3 beta 2"
-  },
-  "to": {
     "build": "24C5058a",
     "ipsw": "https://updates.cdn-apple.com/2026FallSeed/5899058e-f608-449d-936b-576be42e8fc3/iPhone18,1_27.3_24C5058a_Restore.ipsw",
     "released": "2026-11-30",
     "version": "27.3 beta 3"
   },
-  "gained": [
-    [
-      "param",
-      "restrict[siri]",
-      ""
-    ],
-    [
-      "value",
-      "restrict[siri]",
-      "internalBuild"
-    ],
-    [
-      "value",
-      "restrict[siri]",
-      "internalBuild,internalBuild"
-    ],
-    [
-      "param",
-      "with[siri]",
-      ""
-    ],
-    [
-      "value",
-      "with[siri]",
-      "internalBuild"
-    ],
-    [
-      "value",
-      "with[siri]",
-      "internalBuild,internalBuild"
-    ],
-    [
-      "flag",
-      "Home/HomePodAppleIntelligenceSupport",
-      ""
-    ],
-    [
-      "flag-state",
-      "Home/HomePodAppleIntelligenceSupport",
-      "DevelopmentPhase=FeatureComplete"
-    ],
-    [
-      "flag",
-      "IntelligenceFlow/SettingsPlannerTools",
-      ""
-    ],
-    [
-      "flag-state",
-      "IntelligenceFlow/SettingsPlannerTools",
-      "DevelopmentPhase=FeatureComplete"
-    ],
-    [
-      "flag",
-      "IntelligenceFlow/SyncBulkEntityIdentifiers",
-      ""
-    ],
-    [
-      "flag-state",
-      "IntelligenceFlow/SyncBulkEntityIdentifiers",
-      "DevelopmentPhase=FeatureComplete"
-    ]
-  ],
-  "removed": [
-    [
-      "flag",
-      "IntelligenceFlow/MultiUserGuardFlows",
-      ""
-    ],
-    [
-      "flag-state",
-      "IntelligenceFlow/MultiUserGuardFlows",
-      "DevelopmentPhase=FeatureComplete"
-    ]
-  ],
+  "to": {
+    "build": "24C65",
+    "ipsw": "https://updates.cdn-apple.com/2026FallFCS/57692996-b038-4ecb-83bc-a9802c898a43/iPhone18,1_27.3_24C65_Restore.ipsw",
+    "released": "2026-12-07",
+    "version": "27.3 RC"
+  },
+  "gained": [],
+  "removed": [],
   "covered": [],
-  "unexplained": [
-    [
-      "flag-state",
-      "TVApp/rhodes",
-      "DevelopmentPhase=FeatureComplete"
-    ]
-  ],
+  "unexplained": [],
   "movedTypes": []
 }
