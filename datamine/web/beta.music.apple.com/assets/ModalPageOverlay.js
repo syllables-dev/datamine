@@ -1,56 +1,56 @@
 import {
-  S as Te,
-  i as qe,
-  n as Ce,
-  C as Ve,
-  d as f,
-  a as U,
-  r as Ae,
-  t as v,
-  b as m,
-  g as O,
-  c as F,
-  e as h,
-  f as Y,
-  s as ne,
-  h as w,
-  j as k,
-  m as j,
-  l as Ne,
-  k as Be,
-  o as Pe,
-  p as y,
-  q as E,
-  u as S,
-  v as G,
-  w as D,
-  x as $,
-  y as J,
-  z as Se,
-  A as $e,
-  B as Oe,
-  D as Ie,
-  E as z,
-  F as ee,
-  G as B,
-  H as K,
-  I as L,
-  J as R,
-  K as W,
-  L as re,
-  M as Fe,
-  N as Me,
-  O as He,
-  P as Q,
-  Q as se,
-  R as Ke,
-  T as ce,
-  U as Le,
-  V as Re,
-  W as We,
-  X as fe,
+  S as qe,
+  q as Te,
+  t as Ie,
+  W as Ce,
+  u as f,
+  X as U,
+  v as Ne,
+  x as v,
+  y as m,
+  z as P,
+  B as F,
+  J as h,
+  E as j,
+  aD as ne,
+  F as w,
+  H as k,
+  Y,
+  I as Ae,
+  aE as Be,
+  aU as $e,
+  K as y,
+  N as E,
+  O as S,
+  Z,
+  Q as D,
+  R as O,
+  _ as J,
+  at as Se,
+  aV as Oe,
+  aW as Pe,
+  aX as Ve,
+  aq as L,
+  ar as ee,
+  aO as B,
+  au as K,
+  $ as W,
+  a0 as X,
+  a1 as R,
+  aY as re,
+  aZ as Fe,
+  a_ as He,
+  a$ as Me,
+  b0 as Ke,
+  V as Q,
+  b1 as se,
+  b2 as We,
+  b3 as ce,
+  T as Xe,
+  aI as Re,
+  b4 as ze,
+  aN as fe,
 } from "./main.js";
-import { T as Xe } from "./TitleBadge.js";
 function ue(o, l, a) {
   const t = o.slice();
   return ((t[16] = l[a]), t);
@@ -68,7 +68,7 @@ function x(o) {
     a = al(l[19]);
   return ((l[20] = a), l);
 }
-function ze(o) {
+function Le(o) {
   const l = o.slice(),
     a = l[16].items?.[0];
   l[19] = a;
@@ -80,7 +80,7 @@ function Ue(o) {
     a = l[16].items?.[0];
   return ((l[19] = a), l);
 }
-function je(o) {
+function Ye(o) {
   const l = o.slice(),
     a = l[16].items?.[0];
   return ((l[19] = a), l);
@@ -88,7 +88,7 @@ function je(o) {
 function he(o) {
   let l, a, t;
   return (
-    (a = new Ie({ props: { artwork: o[4].artwork, profile: "artist-bio", alt: "" } })),
+    (a = new Ve({ props: { artwork: o[4].artwork, profile: "artist-bio", alt: "" } })),
     {
       c() {
         ((l = D("div")), J(a.$$.fragment), this.h());
@@ -96,13 +96,13 @@ function he(o) {
       l(e) {
         l = y(e, "DIV", { class: !0, "aria-hidden": !0 });
         var n = E(l);
-        (G(a.$$.fragment, n), n.forEach(f), this.h());
+        (Z(a.$$.fragment, n), n.forEach(f), this.h());
       },
       h() {
         (h(l, "class", "canvas-modal__reflection svelte-q0hy4i"), h(l, "aria-hidden", "true"));
       },
       m(e, n) {
-        (w(e, l, n), j(a, l, null), (t = !0));
+        (w(e, l, n), Y(a, l, null), (t = !0));
       },
       p(e, n) {
         const i = {};
@@ -123,15 +123,15 @@ function he(o) {
 function me(o) {
   let l, a, t, e, n;
   return (
-    (a = new Ie({ props: { artwork: o[4].artwork, profile: "artist-bio", alt: o[4].title ?? "" } })),
+    (a = new Ve({ props: { artwork: o[4].artwork, profile: "artist-bio", alt: o[4].title ?? "" } })),
     {
       c() {
-        ((l = D("div")), J(a.$$.fragment), (t = $()), (e = D("div")), this.h());
+        ((l = D("div")), J(a.$$.fragment), (t = O()), (e = D("div")), this.h());
       },
       l(i) {
         l = y(i, "DIV", { class: !0 });
         var s = E(l);
-        (G(a.$$.fragment, s),
+        (Z(a.$$.fragment, s),
           s.forEach(f),
           (t = S(i)),
           (e = y(i, "DIV", { class: !0, "aria-hidden": !0 })),
@@ -144,7 +144,7 @@ function me(o) {
           h(e, "aria-hidden", "true"));
       },
       m(i, s) {
-        (w(i, l, s), j(a, l, null), w(i, t, s), w(i, e, s), (n = !0));
+        (w(i, l, s), Y(a, l, null), w(i, t, s), w(i, e, s), (n = !0));
       },
       p(i, s) {
         const r = {};
@@ -162,7 +162,7 @@ function me(o) {
     }
   );
 }
-function Ge(o) {
+function Ze(o) {
   let l,
     a = o[2].title + "",
     t,
@@ -173,16 +173,16 @@ function Ge(o) {
     r;
   return {
     c() {
-      ((l = D("h1")), (t = W(a)), (e = $()), (n = D("div")), (i = D("p")), (r = W(s)), this.h());
+      ((l = D("h1")), (t = R(a)), (e = O()), (n = D("div")), (i = D("p")), (r = R(s)), this.h());
     },
     l(c) {
       l = y(c, "H1", { class: !0, "data-testid": !0 });
       var u = E(l);
-      ((t = R(u, a)), u.forEach(f), (e = S(c)), (n = y(c, "DIV", { class: !0, "data-testid": !0 })));
+      ((t = X(u, a)), u.forEach(f), (e = S(c)), (n = y(c, "DIV", { class: !0, "data-testid": !0 })));
       var p = E(n);
       i = y(p, "P", {});
-      var q = E(i);
-      ((r = R(q, s)), q.forEach(f), p.forEach(f), this.h());
+      var T = E(i);
+      ((r = X(T, s)), T.forEach(f), p.forEach(f), this.h());
     },
     h() {
       (h(l, "class", "canvas-modal__title svelte-q0hy4i"),
@@ -194,7 +194,7 @@ function Ge(o) {
       (w(c, l, u), k(l, t), w(c, e, u), w(c, n, u), k(n, i), k(i, r));
     },
     p(c, u) {
-      (u & 4 && a !== (a = c[2].title + "") && L(t, a), u & 4 && s !== (s = c[2].text + "") && L(r, s));
+      (u & 4 && a !== (a = c[2].title + "") && W(t, a), u & 4 && s !== (s = c[2].text + "") && W(r, s));
     },
     i: K,
     o: K,
@@ -206,7 +206,7 @@ function Ge(o) {
 function Je(o) {
   let l,
     a,
-    t = z(o[0] ?? []),
+    t = L(o[0] ?? []),
     e = [];
   for (let i = 0; i < t.length; i += 1) e[i] = Ee(ue(o, t, i));
   const n = (i) =>
@@ -228,13 +228,13 @@ function Je(o) {
     },
     p(i, s) {
       if (s & 1) {
-        t = z(i[0] ?? []);
+        t = L(i[0] ?? []);
         let r;
         for (r = 0; r < t.length; r += 1) {
           const c = ue(i, t, r);
           e[r] ? (e[r].p(c, s), m(e[r], 1)) : ((e[r] = Ee(c)), e[r].c(), m(e[r], 1), e[r].m(l.parentNode, l));
         }
-        for (O(), r = t.length; r < e.length; r += 1) n(r);
+        for (P(), r = t.length; r < e.length; r += 1) n(r);
         F();
       }
     },
@@ -261,7 +261,7 @@ function Qe(o) {
     e = o[19]?.text && pe(o);
   return {
     c() {
-      (t && t.c(), (l = $()), e && e.c(), (a = B()));
+      (t && t.c(), (l = O()), e && e.c(), (a = B()));
     },
     l(n) {
       (t && t.l(n), (l = S(n)), e && e.l(n), (a = B()));
@@ -280,7 +280,7 @@ function Qe(o) {
     },
   };
 }
-function Ye(o) {
+function je(o) {
   let l,
     a,
     t = o[19] && ge(x(o));
@@ -300,7 +300,7 @@ function Ye(o) {
           ? (t.p(x(e), n), n & 1 && m(t, 1))
           : ((t = ge(x(e))), t.c(), m(t, 1), t.m(l.parentNode, l))
         : t &&
-          (O(),
+          (P(),
           v(t, 1, 1, () => {
             t = null;
           }),
@@ -317,7 +317,7 @@ function Ye(o) {
     },
   };
 }
-function Ze(o) {
+function Ge(o) {
   let l,
     a = o[19]?.title && ye(o);
   return {
@@ -346,12 +346,12 @@ function ve(o) {
     t;
   return {
     c() {
-      ((l = D("h2")), (t = W(a)), this.h());
+      ((l = D("h2")), (t = R(a)), this.h());
     },
     l(e) {
       l = y(e, "H2", { class: !0, "data-testid": !0 });
       var n = E(l);
-      ((t = R(n, a)), n.forEach(f), this.h());
+      ((t = X(n, a)), n.forEach(f), this.h());
     },
     h() {
       (h(l, "class", "canvas-modal__text-title svelte-q0hy4i"), h(l, "data-testid", "canvas-modal-text-title"));
@@ -360,7 +360,7 @@ function ve(o) {
       (w(e, l, n), k(l, t));
     },
     p(e, n) {
-      n & 1 && a !== (a = e[27] + "") && L(t, a);
+      n & 1 && a !== (a = e[27] + "") && W(t, a);
     },
     d(e) {
       e && f(l);
@@ -375,7 +375,7 @@ function pe(o) {
     n;
   return {
     c() {
-      ((l = D("div")), (a = D("p")), (t = new Me(!1)), (n = $()), this.h());
+      ((l = D("div")), (a = D("p")), (t = new He(!1)), (n = O()), this.h());
     },
     l(i) {
       l = y(i, "DIV", { class: !0, "data-testid": !0 });
@@ -418,7 +418,7 @@ function ge(o) {
           ? (t.p(e, n), n & 1 && m(t, 1))
           : ((t = be(e)), t.c(), m(t, 1), t.m(l.parentNode, l))
         : t &&
-          (O(),
+          (P(),
           v(t, 1, 1, () => {
             t = null;
           }),
@@ -438,7 +438,7 @@ function ge(o) {
 function be(o) {
   let l,
     a,
-    t = z(o[20]),
+    t = L(o[20]),
     e = [];
   for (let i = 0; i < t.length; i += 1) e[i] = we(de(o, t, i));
   const n = (i) =>
@@ -467,13 +467,13 @@ function be(o) {
     },
     p(i, s) {
       if (s & 1) {
-        t = z(i[20]);
+        t = L(i[20]);
         let r;
         for (r = 0; r < t.length; r += 1) {
           const c = de(i, t, r);
           e[r] ? (e[r].p(c, s), m(e[r], 1)) : ((e[r] = we(c)), e[r].c(), m(e[r], 1), e[r].m(l, null));
         }
-        for (O(), r = t.length; r < e.length; r += 1) n(r);
+        for (P(), r = t.length; r < e.length; r += 1) n(r);
         F();
       }
     },
@@ -498,16 +498,16 @@ function xe(o) {
     a;
   return {
     c() {
-      a = W(l);
+      a = R(l);
     },
     l(t) {
-      a = R(t, l);
+      a = X(t, l);
     },
     m(t, e) {
       w(t, a, e);
     },
     p(t, e) {
-      e & 1 && l !== (l = t[21].value + "") && L(a, l);
+      e & 1 && l !== (l = t[21].value + "") && W(a, l);
     },
     i: K,
     o: K,
@@ -519,7 +519,7 @@ function xe(o) {
 function el(o) {
   let l,
     a,
-    t = z(o[21].value),
+    t = L(o[21].value),
     e = [];
   for (let i = 0; i < t.length; i += 1) e[i] = ke(_e(o, t, i));
   const n = (i) =>
@@ -541,13 +541,13 @@ function el(o) {
     },
     p(i, s) {
       if (s & 1) {
-        t = z(i[21].value);
+        t = L(i[21].value);
         let r;
         for (r = 0; r < t.length; r += 1) {
           const c = _e(i, t, r);
           e[r] ? (e[r].p(c, s), m(e[r], 1)) : ((e[r] = ke(c)), e[r].c(), m(e[r], 1), e[r].m(l.parentNode, l));
         }
-        for (O(), r = t.length; r < e.length; r += 1) n(r);
+        for (P(), r = t.length; r < e.length; r += 1) n(r);
         F();
       }
     },
@@ -572,16 +572,16 @@ function ll(o) {
     a;
   return {
     c() {
-      a = W(l);
+      a = R(l);
     },
     l(t) {
-      a = R(t, l);
+      a = X(t, l);
     },
     m(t, e) {
       w(t, a, e);
     },
     p(t, e) {
-      e & 1 && l !== (l = t[24] + "") && L(a, l);
+      e & 1 && l !== (l = t[24] + "") && W(a, l);
     },
     d(t) {
       t && f(a);
@@ -591,16 +591,16 @@ function ll(o) {
 function ke(o) {
   let l, a;
   return (
-    (l = new Xe({ props: { theme: He.Dark, $$slots: { default: [ll] }, $$scope: { ctx: o } } })),
+    (l = new Me({ props: { theme: Ke.Dark, $$slots: { default: [ll] }, $$scope: { ctx: o } } })),
     {
       c() {
         J(l.$$.fragment);
       },
       l(t) {
-        G(l.$$.fragment, t);
+        Z(l.$$.fragment, t);
       },
       m(t, e) {
-        (j(l, t, e), (a = !0));
+        (Y(l, t, e), (a = !0));
       },
       p(t, e) {
         const n = {};
@@ -630,24 +630,24 @@ function we(o) {
     c,
     u,
     p;
-  const q = [el, xe],
-    T = [];
-  function C(d, _) {
+  const T = [el, xe],
+    q = [];
+  function I(d, _) {
     return (_ & 1 && (s = null), s == null && (s = !!Array.isArray(d[21].value)), s ? 0 : 1);
   }
   return (
-    (r = C(o, -1)),
-    (c = T[r] = q[r](o)),
+    (r = I(o, -1)),
+    (c = q[r] = T[r](o)),
     {
       c() {
-        ((l = D("div")), (a = D("dt")), (e = W(t)), (n = $()), (i = D("dd")), c.c(), (u = $()), this.h());
+        ((l = D("div")), (a = D("dt")), (e = R(t)), (n = O()), (i = D("dd")), c.c(), (u = O()), this.h());
       },
       l(d) {
         l = y(d, "DIV", { class: !0 });
         var _ = E(l);
         a = y(_, "DT", { class: !0 });
-        var P = E(a);
-        ((e = R(P, t)), P.forEach(f), (n = S(_)), (i = y(_, "DD", { class: !0 })));
+        var $ = E(a);
+        ((e = X($, t)), $.forEach(f), (n = S(_)), (i = y(_, "DD", { class: !0 })));
         var g = E(i);
         (c.l(g), g.forEach(f), (u = S(_)), _.forEach(f), this.h());
       },
@@ -655,27 +655,27 @@ function we(o) {
         (h(a, "class", "canvas-modal__info-label svelte-q0hy4i"),
           h(i, "class", "canvas-modal__info-value svelte-q0hy4i"),
           h(l, "class", "canvas-modal__info-row svelte-q0hy4i"),
-          Y(l, "canvas-modal__info-row--badges", Array.isArray(o[21].value)));
+          j(l, "canvas-modal__info-row--badges", Array.isArray(o[21].value)));
       },
       m(d, _) {
-        (w(d, l, _), k(l, a), k(a, e), k(l, n), k(l, i), T[r].m(i, null), k(l, u), (p = !0));
+        (w(d, l, _), k(l, a), k(a, e), k(l, n), k(l, i), q[r].m(i, null), k(l, u), (p = !0));
       },
       p(d, _) {
-        (!p || _ & 1) && t !== (t = d[21].label + "") && L(e, t);
-        let P = r;
-        ((r = C(d, _)),
-          r === P
-            ? T[r].p(d, _)
-            : (O(),
-              v(T[P], 1, 1, () => {
-                T[P] = null;
+        (!p || _ & 1) && t !== (t = d[21].label + "") && W(e, t);
+        let $ = r;
+        ((r = I(d, _)),
+          r === $
+            ? q[r].p(d, _)
+            : (P(),
+              v(q[$], 1, 1, () => {
+                q[$] = null;
               }),
               F(),
-              (c = T[r]),
-              c ? c.p(d, _) : ((c = T[r] = q[r](d)), c.c()),
+              (c = q[r]),
+              c ? c.p(d, _) : ((c = q[r] = T[r](d)), c.c()),
               m(c, 1),
               c.m(i, null)),
-          (!p || _ & 1) && Y(l, "canvas-modal__info-row--badges", Array.isArray(d[21].value)));
+          (!p || _ & 1) && j(l, "canvas-modal__info-row--badges", Array.isArray(d[21].value)));
       },
       i(d) {
         p || (m(c), (p = !0));
@@ -684,7 +684,7 @@ function we(o) {
         (v(c), (p = !1));
       },
       d(d) {
-        (d && f(l), T[r].d());
+        (d && f(l), q[r].d());
       },
     }
   );
@@ -696,12 +696,12 @@ function ye(o) {
     e;
   return {
     c() {
-      ((l = D("h1")), (t = W(a)), (e = $()), this.h());
+      ((l = D("h1")), (t = R(a)), (e = O()), this.h());
     },
     l(n) {
       l = y(n, "H1", { class: !0, "data-testid": !0 });
       var i = E(l);
-      ((t = R(i, a)), (e = S(i)), i.forEach(f), this.h());
+      ((t = X(i, a)), (e = S(i)), i.forEach(f), this.h());
     },
     h() {
       (h(l, "class", "canvas-modal__title svelte-q0hy4i"), h(l, "data-testid", "canvas-modal-title"));
@@ -710,7 +710,7 @@ function ye(o) {
       (w(n, l, i), k(l, t), k(l, e));
     },
     p(n, i) {
-      i & 1 && a !== (a = n[19].title + "") && L(t, a);
+      i & 1 && a !== (a = n[19].title + "") && W(t, a);
     },
     d(n) {
       n && f(l);
@@ -719,7 +719,7 @@ function ye(o) {
 }
 function Ee(o) {
   let l, a, t, e;
-  const n = [Ze, Ye, Qe],
+  const n = [Ge, je, Qe],
     i = [];
   function s(c, u) {
     return c[16].itemKind === "artistBioHeader"
@@ -731,9 +731,9 @@ function Ee(o) {
           : -1;
   }
   function r(c, u) {
-    if (u === 0) return je(c);
+    if (u === 0) return Ye(c);
     if (u === 1) return Ue(c);
-    if (u === 2) return ze(c);
+    if (u === 2) return Le(c);
   }
   return (
     ~(l = s(o)) && (a = i[l] = n[l](r(o, l))),
@@ -753,7 +753,7 @@ function Ee(o) {
           l === p
             ? ~l && i[l].p(r(c, l), u)
             : (a &&
-                (O(),
+                (P(),
                 v(i[p], 1, 1, () => {
                   i[p] = null;
                 }),
@@ -786,75 +786,75 @@ function tl(o) {
     c,
     u,
     p,
-    q,
     T,
-    C,
+    q,
+    I,
     d,
     _,
-    P,
+    $,
     g,
-    N,
-    Z,
+    A,
+    G,
     le,
-    I = o[4]?.artwork && he(o);
-  e = new Ve({});
-  let V = o[4]?.artwork && me(o);
-  const te = [Je, Ge],
-    H = [];
-  function ae(b, A) {
+    V = o[4]?.artwork && he(o);
+  e = new Ce({});
+  let C = o[4]?.artwork && me(o);
+  const te = [Je, Ze],
+    M = [];
+  function ae(b, N) {
     return b[6] ? 0 : b[2] ? 1 : -1;
   }
   return (
-    ~(d = ae(o)) && (_ = H[d] = te[d](o)),
+    ~(d = ae(o)) && (_ = M[d] = te[d](o)),
     {
       c() {
         ((l = D("div")),
-          I && I.c(),
-          (a = $()),
+          V && V.c(),
+          (a = O()),
           (t = D("button")),
           J(e.$$.fragment),
-          (i = $()),
+          (i = O()),
           (s = D("div")),
           (r = D("div")),
-          (c = $()),
+          (c = O()),
           (u = D("div")),
-          (p = $()),
-          V && V.c(),
-          (q = $()),
-          (T = D("div")),
-          (C = D("div")),
+          (p = O()),
+          C && C.c(),
+          (T = O()),
+          (q = D("div")),
+          (I = D("div")),
           _ && _.c(),
-          (P = $()),
+          ($ = O()),
           (g = D("div")),
           this.h());
       },
       l(b) {
         l = y(b, "DIV", { class: !0, "data-testid": !0 });
-        var A = E(l);
-        (I && I.l(A), (a = S(A)), (t = y(A, "BUTTON", { class: !0, type: !0, "aria-label": !0 })));
-        var X = E(t);
-        (G(e.$$.fragment, X), X.forEach(f), (i = S(A)), (s = y(A, "DIV", { class: !0 })));
-        var M = E(s);
-        ((r = y(M, "DIV", { class: !0, "aria-hidden": !0 })),
+        var N = E(l);
+        (V && V.l(N), (a = S(N)), (t = y(N, "BUTTON", { class: !0, type: !0, "aria-label": !0 })));
+        var z = E(t);
+        (Z(e.$$.fragment, z), z.forEach(f), (i = S(N)), (s = y(N, "DIV", { class: !0 })));
+        var H = E(s);
+        ((r = y(H, "DIV", { class: !0, "aria-hidden": !0 })),
           E(r).forEach(f),
-          (c = S(M)),
-          (u = y(M, "DIV", { class: !0, "aria-hidden": !0 })),
+          (c = S(H)),
+          (u = y(H, "DIV", { class: !0, "aria-hidden": !0 })),
           E(u).forEach(f),
-          (p = S(M)),
-          V && V.l(M),
-          (q = S(M)),
-          (T = y(M, "DIV", { class: !0 })));
-        var ie = E(T);
-        C = y(ie, "DIV", { class: !0 });
-        var oe = E(C);
+          (p = S(H)),
+          C && C.l(H),
+          (T = S(H)),
+          (q = y(H, "DIV", { class: !0 })));
+        var ie = E(q);
+        I = y(ie, "DIV", { class: !0 });
+        var oe = E(I);
         (_ && _.l(oe),
           oe.forEach(f),
           ie.forEach(f),
-          (P = S(M)),
-          (g = y(M, "DIV", { class: !0, "aria-hidden": !0 })),
+          ($ = S(H)),
+          (g = y(H, "DIV", { class: !0, "aria-hidden": !0 })),
           E(g).forEach(f),
-          M.forEach(f),
-          A.forEach(f),
+          H.forEach(f),
+          N.forEach(f),
           this.h());
       },
       h() {
@@ -865,82 +865,82 @@ function tl(o) {
           h(r, "aria-hidden", "true"),
           h(u, "class", "canvas-modal__scrim-scroll svelte-q0hy4i"),
           h(u, "aria-hidden", "true"),
-          h(C, "class", "canvas-modal__article-content svelte-q0hy4i"),
-          h(T, "class", "canvas-modal__article svelte-q0hy4i"),
+          h(I, "class", "canvas-modal__article-content svelte-q0hy4i"),
+          h(q, "class", "canvas-modal__article svelte-q0hy4i"),
           h(g, "class", "canvas-modal__fade canvas-modal__fade--bottom svelte-q0hy4i"),
           h(g, "aria-hidden", "true"),
           h(s, "class", "canvas-modal__content svelte-q0hy4i"),
           h(l, "class", "canvas-modal svelte-q0hy4i"),
           h(l, "data-testid", "canvas-modal"),
-          Y(l, "canvas-modal--no-scroll-scrim", o[5]),
+          j(l, "canvas-modal--no-scroll-scrim", o[5]),
           ne(l, "--canvas-modal-bg-color", o[3]));
       },
-      m(b, A) {
-        (w(b, l, A),
-          I && I.m(l, null),
+      m(b, N) {
+        (w(b, l, N),
+          V && V.m(l, null),
           k(l, a),
           k(l, t),
-          j(e, t, null),
+          Y(e, t, null),
           k(l, i),
           k(l, s),
           k(s, r),
           k(s, c),
           k(s, u),
           k(s, p),
-          V && V.m(s, null),
-          k(s, q),
+          C && C.m(s, null),
           k(s, T),
-          k(T, C),
-          ~d && H[d].m(C, null),
-          k(s, P),
+          k(s, q),
+          k(q, I),
+          ~d && M[d].m(I, null),
+          k(s, $),
           k(s, g),
-          (N = !0),
-          Z || ((le = [Ne(t, "click", o[7]), Be(Pe.call(null, t))]), (Z = !0)));
+          (A = !0),
+          G || ((le = [Ae(t, "click", o[7]), Be($e.call(null, t))]), (G = !0)));
       },
-      p(b, [A]) {
+      p(b, [N]) {
         (b[4]?.artwork
-          ? I
-            ? (I.p(b, A), A & 16 && m(I, 1))
-            : ((I = he(b)), I.c(), m(I, 1), I.m(l, a))
-          : I &&
-            (O(),
-            v(I, 1, 1, () => {
-              I = null;
+          ? V
+            ? (V.p(b, N), N & 16 && m(V, 1))
+            : ((V = he(b)), V.c(), m(V, 1), V.m(l, a))
+          : V &&
+            (P(),
+            v(V, 1, 1, () => {
+              V = null;
             }),
             F()),
-          (!N || (A & 2 && n !== (n = b[1]("ASE.Web.Platform.Shared.AX.Close")))) && h(t, "aria-label", n),
+          (!A || (N & 2 && n !== (n = b[1]("ASE.Web.Platform.Shared.AX.Close")))) && h(t, "aria-label", n),
           b[4]?.artwork
-            ? V
-              ? (V.p(b, A), A & 16 && m(V, 1))
-              : ((V = me(b)), V.c(), m(V, 1), V.m(s, q))
-            : V &&
-              (O(),
-              v(V, 1, 1, () => {
-                V = null;
+            ? C
+              ? (C.p(b, N), N & 16 && m(C, 1))
+              : ((C = me(b)), C.c(), m(C, 1), C.m(s, T))
+            : C &&
+              (P(),
+              v(C, 1, 1, () => {
+                C = null;
               }),
               F()));
-        let X = d;
+        let z = d;
         ((d = ae(b)),
-          d === X
-            ? ~d && H[d].p(b, A)
+          d === z
+            ? ~d && M[d].p(b, N)
             : (_ &&
-                (O(),
-                v(H[X], 1, 1, () => {
-                  H[X] = null;
+                (P(),
+                v(M[z], 1, 1, () => {
+                  M[z] = null;
                 }),
                 F()),
-              ~d ? ((_ = H[d]), _ ? _.p(b, A) : ((_ = H[d] = te[d](b)), _.c()), m(_, 1), _.m(C, null)) : (_ = null)),
-          (!N || A & 32) && Y(l, "canvas-modal--no-scroll-scrim", b[5]),
-          A & 8 && ne(l, "--canvas-modal-bg-color", b[3]));
+              ~d ? ((_ = M[d]), _ ? _.p(b, N) : ((_ = M[d] = te[d](b)), _.c()), m(_, 1), _.m(I, null)) : (_ = null)),
+          (!A || N & 32) && j(l, "canvas-modal--no-scroll-scrim", b[5]),
+          N & 8 && ne(l, "--canvas-modal-bg-color", b[3]));
       },
       i(b) {
-        N || (m(I), m(e.$$.fragment, b), m(V), m(_), (N = !0));
+        A || (m(V), m(e.$$.fragment, b), m(C), m(_), (A = !0));
       },
       o(b) {
-        (v(I), v(e.$$.fragment, b), v(V), v(_), (N = !1));
+        (v(V), v(e.$$.fragment, b), v(C), v(_), (A = !1));
       },
       d(b) {
-        (b && f(l), I && I.d(), U(e), V && V.d(), ~d && H[d].d(), (Z = !1), Ae(le));
+        (b && f(l), V && V.d(), U(e), C && C.d(), ~d && M[d].d(), (G = !1), Ne(le));
       },
     }
   );
@@ -970,24 +970,24 @@ function il(o) {
 }
 function ol(o, l, a) {
   let t, e, n, i, s, r;
-  var c, u, p, q, T;
-  let { sections: C = null } = l,
+  var c, u, p, T, q;
+  let { sections: I = null } = l,
     { translateFn: d } = l,
     { placeholder: _ = null } = l;
-  const P = Se(),
-    g = (N) => {
-      (N.preventDefault(), N.stopPropagation(), P("close"));
+  const $ = Se(),
+    g = (A) => {
+      (A.preventDefault(), A.stopPropagation(), $("close"));
     };
   return (
-    (o.$$set = (N) => {
-      ("sections" in N && a(0, (C = N.sections)),
-        "translateFn" in N && a(1, (d = N.translateFn)),
-        "placeholder" in N && a(2, (_ = N.placeholder)));
+    (o.$$set = (A) => {
+      ("sections" in A && a(0, (I = A.sections)),
+        "translateFn" in A && a(1, (d = A.translateFn)),
+        "placeholder" in A && a(2, (_ = A.placeholder)));
     }),
     (o.$$.update = () => {
-      (o.$$.dirty & 1 && a(14, (t = C?.find((N) => N.itemKind === "artistBioHeader"))),
+      (o.$$.dirty & 1 && a(14, (t = I?.find((A) => A.itemKind === "artistBioHeader"))),
         o.$$.dirty & 16640 && a(4, (e = a(8, (c = t?.items)) === null || c === void 0 ? void 0 : c[0])),
-        o.$$.dirty & 1 && a(6, (n = !!C && C.length > 0)),
+        o.$$.dirty & 1 && a(6, (n = !!I && I.length > 0)),
         o.$$.dirty & 3600 &&
           a(
             13,
@@ -997,20 +997,20 @@ function ol(o, l, a) {
                   null || p === void 0
               ) && p.bgColor
                 ? e.colorBackdropArtwork.dictionary
-                : a(11, (q = e?.artwork)) === null || q === void 0
+                : a(11, (T = e?.artwork)) === null || T === void 0
                   ? void 0
-                  : q.dictionary),
+                  : T.dictionary),
           ),
         o.$$.dirty & 12288 &&
-          a(3, (s = a(12, (T = i?.bgColor ? $e(i.bgColor) : null)) !== null && T !== void 0 ? T : void 0)),
-        o.$$.dirty & 8 && a(5, (r = !Oe(s))));
+          a(3, (s = a(12, (q = i?.bgColor ? Oe(i.bgColor) : null)) !== null && q !== void 0 ? q : void 0)),
+        o.$$.dirty & 8 && a(5, (r = !Pe(s))));
     }),
-    [C, d, _, s, e, r, n, g, c, u, p, q, T, i, t]
+    [I, d, _, s, e, r, n, g, c, u, p, T, q, i, t]
   );
 }
-class nl extends Te {
+class nl extends qe {
   constructor(l) {
-    (super(), qe(this, l, ol, tl, Ce, { sections: 0, translateFn: 1, placeholder: 2 }));
+    (super(), Te(this, l, ol, tl, Ie, { sections: 0, translateFn: 1, placeholder: 2 }));
   }
 }
 function De(o) {
@@ -1025,7 +1025,7 @@ function De(o) {
       $$scope: { ctx: o },
     };
   return (
-    (l = new We({ props: t })),
+    (l = new ze({ props: t })),
     o[12](l),
     l.$on("close", o[8]),
     {
@@ -1033,10 +1033,10 @@ function De(o) {
         J(l.$$.fragment);
       },
       l(e) {
-        G(l.$$.fragment, e);
+        Z(l.$$.fragment, e);
       },
       m(e, n) {
-        (j(l, e, n), (a = !0));
+        (Y(l, e, n), (a = !0));
       },
       p(e, n) {
         const i = {};
@@ -1070,13 +1070,13 @@ function rl(o) {
       l(e) {
         l = y(e, "DIV", { class: !0 });
         var n = E(l);
-        (G(a.$$.fragment, n), n.forEach(f), this.h());
+        (Z(a.$$.fragment, n), n.forEach(f), this.h());
       },
       h() {
         h(l, "class", "modal-page-overlay__inner svelte-101sxrd");
       },
       m(e, n) {
-        (w(e, l, n), j(a, l, null), o[11](l), (t = !0));
+        (w(e, l, n), Y(a, l, null), o[11](l), (t = !0));
       },
       p(e, n) {
         const i = {};
@@ -1117,7 +1117,7 @@ function sl(o) {
           ? (t.p(e, n), n & 18 && m(t, 1))
           : ((t = De(e)), t.c(), m(t, 1), t.m(l.parentNode, l))
         : t &&
-          (O(),
+          (P(),
           v(t, 1, 1, () => {
             t = null;
           }),
@@ -1137,28 +1137,28 @@ function sl(o) {
 const cl = 300;
 function fl(o, l, a) {
   let t, e, n, i, s;
-  (Q(o, se, (g) => a(1, (e = g))), Q(o, Ke, (g) => a(4, (n = g))), Q(o, ce, (g) => a(5, (i = g))));
-  const r = Le();
+  (Q(o, se, (g) => a(1, (e = g))), Q(o, We, (g) => a(4, (n = g))), Q(o, ce, (g) => a(5, (i = g))));
+  const r = Xe();
   Q(o, r, (g) => a(6, (s = g)));
   let c,
     u,
     p = !1,
-    q = null;
-  function T() {
+    T = null;
+  function q() {
     u &&
       requestAnimationFrame(() => {
         (u?.getBoundingClientRect(), a(9, (p = !0)));
       });
   }
-  function C() {
-    q === null &&
+  function I() {
+    T === null &&
       (a(9, (p = !1)),
-      (q = setTimeout(() => {
-        (c?.close(), ce.set(null), se.set(null), (q = null));
+      (T = setTimeout(() => {
+        (c?.close(), ce.set(null), se.set(null), (T = null));
       }, cl)));
   }
   Re(() => {
-    clearTimeout(q);
+    clearTimeout(T);
   });
   const d = (g) => s.t(g);
   function _(g) {
@@ -1166,7 +1166,7 @@ function fl(o, l, a) {
       ((u = g), a(2, u));
     });
   }
-  function P(g) {
+  function $(g) {
     fe[g ? "unshift" : "push"](() => {
       ((c = g), a(0, c));
     });
@@ -1174,14 +1174,14 @@ function fl(o, l, a) {
   return (
     (o.$$.update = () => {
       (o.$$.dirty & 512 && a(3, (t = `modal-page-overlay__dialog${p ? " modal-page-overlay__dialog--open" : ""}`)),
-        o.$$.dirty & 3 && e && c && (c.showModal(), T()));
+        o.$$.dirty & 3 && e && c && (c.showModal(), q()));
     }),
-    [c, e, u, t, n, i, s, r, C, p, d, _, P]
+    [c, e, u, t, n, i, s, r, I, p, d, _, $]
   );
 }
-class _l extends Te {
+class dl extends qe {
   constructor(l) {
-    (super(), qe(this, l, fl, sl, Ce, {}));
+    (super(), Te(this, l, fl, sl, Ie, {}));
   }
 }
-export { _l as default };
+export { dl as default };

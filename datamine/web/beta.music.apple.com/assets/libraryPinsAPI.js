@@ -1,46 +1,46 @@
 import {
-  ad as b,
-  ae as f,
-  af as C,
-  ag as S,
-  a1 as c,
-  ah as T,
-  ai as v,
-  aj as x,
-  ak as m,
-  al as N,
-  am as U,
-  an as _,
-  ao as M,
-  ap as w,
-  aq as K,
-  ar as h,
-  as as B,
-  at as O,
-  au as k,
-  av as $,
-  aw as y,
-  ax as L,
-  ay as V,
-  az as Y,
+  M as b,
+  a4 as f,
+  a5 as D,
+  a6 as S,
+  C as c,
+  a7 as T,
+  a8 as N,
+  a9 as v,
+  aa as m,
+  ab as x,
+  ac as U,
+  ad as _,
+  ae as M,
+  af as L,
+  ag as K,
+  ah as h,
+  ai as B,
+  aj as O,
+  k,
+  ak as $,
+  al as y,
+  am as w,
+  an as V,
+  ao as Y,
 } from "./main.js";
-function z(t, r, n) {
+function H(t, r, n) {
   switch (t.kind) {
     case c.Song:
     case c.MusicVideo:
-      return r ? M(r, "pin", w(t), n) : null;
+      return r ? M(r, "pin", L(t), n) : null;
     case c.Artist:
-      const i = w(t);
+      const i = L(t);
       return K(
         { kind: O.LibraryPage, intent: B({ id: i, language: null, storefront: null }) },
         h({ fields: { actionDetails: { kind: t.kind }, actionType: "navigate", targetId: i, targetType: "pin" } }),
       );
     default:
-      return M(t, "pin", w(t), n);
+      return M(t, "pin", L(t), n);
   }
 }
-async function H(t, r) {
-  const n = await v(t.identifiers?.cloudUniversalLibraryID, r),
+async function z(t, r) {
+  const n = await N(t.identifiers?.cloudUniversalLibraryID, r),
     i = n.body?.resources,
     s = new b(i, r),
     a = s.resource(n.body?.data?.[0]);
@@ -61,7 +61,7 @@ function l(t, r, n, i, s) {
         { actionType: t },
       );
     case "playNext":
-      return N(
+      return x(
         r.map((d) => ({ contentDescriptor: d })),
         null,
         m,
@@ -69,7 +69,7 @@ function l(t, r, n, i, s) {
       );
     case "play":
     default:
-      return x(r, i, null, n, null, a, e, u);
+      return v(r, i, null, n, null, a, e, u);
   }
 }
 function J(t, r, n) {
@@ -97,15 +97,15 @@ async function Q(t, r, n) {
     s = J(t, r, n),
     a = r.resource(t.relationships?.catalog?.data?.[0]),
     e = { ...t.attributes?.artwork, ...a?.attributes?.artwork },
-    u = e?.url ? C(e) : null,
+    u = e?.url ? D(e) : null,
     d = t.attributes?.name,
     q = t.meta.libraryPin?.positionUUID,
     p = t.meta.libraryPin?.action,
     E = t.attributes?.canEdit,
     F = S(t.attributes),
-    D = t.attributes?.hasCatalog;
+    C = t.attributes?.hasCatalog;
   let o = [i];
-  i.kind === c.Artist && (o = await H(i, n));
+  i.kind === c.Artist && (o = await z(i, n));
   const R = l("play", o, s, n),
     I = l("shuffle", o, s, n);
   return {
@@ -116,9 +116,9 @@ async function Q(t, r, n) {
     canEdit: E,
     action: p === "shuffle" ? I : R,
     defaultAction: p,
-    hasCatalog: D,
+    hasCatalog: C,
     positionID: q,
-    segue: z(i, s, n),
+    segue: H(i, s, n),
     showExplicitBadge: F,
     title: d,
     playAction: R,
@@ -146,7 +146,7 @@ function A(t, r) {
 }
 function P(t, r) {
   return new Promise((n, i) => {
-    const s = r.required(L);
+    const s = r.required(w);
     (async function a() {
       try {
         const e = await X(r);
@@ -162,7 +162,7 @@ function P(t, r) {
   });
 }
 function g(t, r, n) {
-  const i = n.required(L);
+  const i = n.required(w);
   return t?.statusCode > 299
     ? (i.error(`Non 200 status code from ${r} response. Status code: ${t.statusCode}`), !0)
     : !1;
@@ -178,7 +178,7 @@ async function X(t) {
     "fields[artists]": "artwork",
   });
   const n = await y({ url: r.string }, t),
-    i = t.required(L);
+    i = t.required(w);
   if (V(n, i, "Get Library Pin")) throw new Error("Request to Music API failed: Get Library Pin");
   return n;
 }

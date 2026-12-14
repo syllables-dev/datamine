@@ -1,53 +1,53 @@
-var _ = Object.defineProperty;
-var D = (i, e, t) => (e in i ? _(i, e, { enumerable: !0, configurable: !0, writable: !0, value: t }) : (i[e] = t));
-var l = (i, e, t) => D(i, typeof e != "symbol" ? e + "" : e, t);
+var D = Object.defineProperty;
+var _ = (i, e, t) => (e in i ? D(i, e, { enumerable: !0, configurable: !0, writable: !0, value: t }) : (i[e] = t));
+var l = (i, e, t) => _(i, typeof e != "symbol" ? e + "" : e, t);
 import { b as A } from "./binary-array.js";
-import { _ as U, $ as Q, a0 as q } from "./main.js";
+import { bp as U, bq as Q, br as q } from "./main.js";
 import {
   m as L,
   U as m,
   D as R,
   M as o,
-  S as k,
+  b as k,
   C as T,
-  a as N,
+  c as N,
   N as O,
-  b as r,
-  c as u,
+  d as r,
+  e as u,
   Q as b,
-  d as G,
+  f as G,
   G as H,
   P as d,
-  e as y,
-  f as V,
-  g as F,
-  h as g,
-  i as j,
-  j as W,
-  k as h,
-  l as c,
-  n as P,
-  o as x,
-  p as J,
-  q as f,
-  r as B,
-  s as S,
-  t as M,
+  g as y,
+  h as V,
+  i as F,
+  j as g,
+  k as j,
+  l as W,
+  n as h,
+  o as c,
+  p as P,
+  q as x,
+  r as J,
+  s as f,
+  t as B,
+  u as S,
+  v as M,
 } from "./group-session-proto.js";
-import { v as pe, R as ue, u as le } from "./group-session-proto.js";
+import { a as pe, R as ue, S as le } from "./group-session-proto.js";
 function E(...i) {
   const e = i.filter((a) => a !== !1 && a !== null && typeof a < "u");
   if (e.some((a) => Array.isArray(a)))
     return e.every((a) => Array.isArray(a)) ? Array.prototype.concat.apply([], e) : e[e.length - 1];
-  if (!$(e)) return e[e.length - 1];
+  if (!K(e)) return e[e.length - 1];
   const t = {};
   for (let a of e) for (let [s, n] of Object.entries(a)) t.hasOwnProperty(s) ? (t[s] = E(t[s], n)) : (t[s] = n);
   return t;
 }
-function $(i) {
+function K(i) {
   return i.every((e) => typeof e == "object");
 }
-const K = EventTarget;
+const $ = EventTarget;
 var C = ((i) => (
   (i[(i.HEAD = 0)] = "HEAD"),
   (i[(i.TAIL = 1)] = "TAIL"),
@@ -81,7 +81,7 @@ const z = 1,
   X = 50,
   w = 7e3,
   Z = 2e3;
-class re extends K {
+class re extends $ {
   replyMap = new Map();
   networkProvider;
   client;
@@ -669,7 +669,7 @@ export {
   Y as GroupSessionEventTarget,
   I as GroupSessionParticipant,
   re as MediaRemote,
-  K as MediaRemoteEventTarget,
+  $ as MediaRemoteEventTarget,
   g as MediaRemoteMessageProtobuf,
   o as MediaRemoteMessageType,
   C as MediaRemotePlaybackQueueInsertionPosition,

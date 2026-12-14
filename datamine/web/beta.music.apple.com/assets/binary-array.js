@@ -1,17 +1,18 @@
-const n = (r) => {
+const a = (t) => t.reduce((e, r) => e + r.toString(16).padStart(2, "0"), ""),
+  n = (t) => {
     try {
-      return JSON.parse(String.fromCharCode.apply(null, [...r]));
+      return JSON.parse(String.fromCharCode.apply(null, [...t]));
     } catch {
-      return r;
+      return t;
     }
   },
-  a = (r) => {
+  c = (t) => {
     try {
-      let t = 0;
-      for (let e = r.length - 1; e >= 0; e--) t = t * 256 + r[e];
-      return t;
+      let e = 0;
+      for (let r = t.length - 1; r >= 0; r--) e = e * 256 + t[r];
+      return e;
     } catch {
-      return r;
+      return t;
     }
   };
-export { a, n as b };
+export { c as a, n as b, a as c };

@@ -1,12 +1,12 @@
-import { aR as f, Y as s } from "./main.js";
+import { ax as f, ay as s } from "./main.js";
 function u(o, n) {
   for (var r = 0; r < n.length; r++) {
     const e = n[r];
     if (typeof e != "string" && !Array.isArray(e)) {
-      for (const t in e)
-        if (t !== "default" && !(t in o)) {
-          const a = Object.getOwnPropertyDescriptor(e, t);
-          a && Object.defineProperty(o, t, a.get ? a : { enumerable: !0, get: () => e[t] });
+      for (const a in e)
+        if (a !== "default" && !(a in o)) {
+          const t = Object.getOwnPropertyDescriptor(e, a);
+          t && Object.defineProperty(o, a, t.get ? t : { enumerable: !0, get: () => e[a] });
         }
     }
   }
@@ -18,7 +18,7 @@ var i = { exports: {} };
     e(n);
   })(s, function (r) {
     var e = typeof window < "u" && window.flatpickr !== void 0 ? window.flatpickr : { l10ns: {} },
-      t = {
+      a = {
         weekdays: {
           shorthand: ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"],
           longhand: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
@@ -51,9 +51,9 @@ var i = { exports: {} };
         minuteAriaLabel: "دقيقة",
         time_24hr: !0,
       };
-    e.l10ns.ar = t;
-    var a = e.l10ns;
-    ((r.AlgerianArabic = t), (r.default = a), Object.defineProperty(r, "__esModule", { value: !0 }));
+    e.l10ns.ar = a;
+    var t = e.l10ns;
+    ((r.AlgerianArabic = a), (r.default = t), Object.defineProperty(r, "__esModule", { value: !0 }));
   });
 })(i, i.exports);
 var l = i.exports;

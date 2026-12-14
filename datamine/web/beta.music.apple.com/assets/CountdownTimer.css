@@ -1,0 +1,85 @@
+.countdown-timer.svelte-1k3xqc5 {
+  --platter-background: var(--add-to-library-bg-color);
+  --platter-border-color: var(--add-to-library-border-color);
+  --platter-separator-color: #0000001a;
+  height: 44px;
+  border-radius: 16px;
+  display: flex;
+  background: var(--platter-background);
+}
+@media (max-width: 999px) {
+  .countdown-timer.svelte-1k3xqc5 {
+    width: 100%;
+    max-width: 440px;
+    height: 48px;
+    margin: auto;
+    border: 0.75px solid var(--platter-border-color);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .countdown-timer.svelte-1k3xqc5 {
+    --platter-separator-color: #ffffff14;
+  }
+}
+.app-container.is-light-theme .countdown-timer.svelte-1k3xqc5 {
+  --platter-background: #0000000f;
+  --platter-border-color: #0000000a;
+  --platter-separator-color: #0000001a;
+  --countdown-ordinal-color: var(--systemPrimary-onLight);
+  --countdown-duration-color: var(--systemSecondary-vibrantOnLight);
+  mix-blend-mode: multiply;
+  mix-blend-mode: plus-darker;
+}
+.app-container.is-dark-theme .countdown-timer.svelte-1k3xqc5 {
+  --platter-background: #ffffff0a;
+  --platter-border-color: #ffffff14;
+  --platter-separator-color: #ffffff14;
+  --countdown-ordinal-color: var(--systemPrimary-onDark);
+  --countdown-duration-color: var(--systemSecondary-vibrantOnDark);
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
+}
+.countdown-segment.svelte-1k3xqc5 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 25%;
+  height: 22px;
+  margin-block: auto;
+}
+.countdown-segment.svelte-1k3xqc5:nth-child(n + 2) {
+  border-inline-start: 1px solid var(--platter-separator-color);
+}
+@media (max-width: 999px) {
+  .countdown-segment.svelte-1k3xqc5 {
+    align-items: baseline;
+    gap: 4px;
+  }
+}
+.countdown-segment--ordinal.svelte-1k3xqc5 {
+  font: var(--title-2-semibold);
+  color: var(--countdown-ordinal-color, var(--systemPrimary));
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1000px) {
+  .countdown-timer.svelte-1k3xqc5 {
+    border-radius: 14px;
+  }
+  .countdown-segment.svelte-1k3xqc5 {
+    width: 52px;
+    height: 32px;
+    flex-flow: column;
+    box-sizing: initial;
+  }
+  .countdown-segment--ordinal.svelte-1k3xqc5 {
+    font: var(--title-3-short);
+    font-weight: 600;
+    font-feature-settings: "tnum";
+    font-variant-numeric: tabular-nums;
+  }
+}
+.countdown-segment--duration.svelte-1k3xqc5 {
+  font: var(--callout-short);
+  color: var(--countdown-duration-color, var(--systemSecondary));
+}

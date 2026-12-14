@@ -1,12 +1,12 @@
-import { aR as s, Y as f } from "./main.js";
+import { ax as s, ay as f } from "./main.js";
 function l(o, n) {
   for (var r = 0; r < n.length; r++) {
     const e = n[r];
     if (typeof e != "string" && !Array.isArray(e)) {
-      for (const t in e)
-        if (t !== "default" && !(t in o)) {
-          const a = Object.getOwnPropertyDescriptor(e, t);
-          a && Object.defineProperty(o, t, a.get ? a : { enumerable: !0, get: () => e[t] });
+      for (const a in e)
+        if (a !== "default" && !(a in o)) {
+          const t = Object.getOwnPropertyDescriptor(e, a);
+          t && Object.defineProperty(o, a, t.get ? t : { enumerable: !0, get: () => e[a] });
         }
     }
   }
@@ -18,7 +18,7 @@ var u = { exports: {} };
     e(n);
   })(f, function (r) {
     var e = typeof window < "u" && window.flatpickr !== void 0 ? window.flatpickr : { l10ns: {} },
-      t = {
+      a = {
         weekdays: {
           shorthand: ["Sun", "Mán", "Týs", "Mik", "Hós", "Frí", "Ley"],
           longhand: ["Sunnudagur", "Mánadagur", "Týsdagur", "Mikudagur", "Hósdagur", "Fríggjadagur", "Leygardagur"],
@@ -51,9 +51,9 @@ var u = { exports: {} };
         yearAriaLabel: "Ár",
         time_24hr: !0,
       };
-    e.l10ns.fo = t;
-    var a = e.l10ns;
-    ((r.Faroese = t), (r.default = a), Object.defineProperty(r, "__esModule", { value: !0 }));
+    e.l10ns.fo = a;
+    var t = e.l10ns;
+    ((r.Faroese = a), (r.default = t), Object.defineProperty(r, "__esModule", { value: !0 }));
   });
 })(u, u.exports);
 var i = u.exports;

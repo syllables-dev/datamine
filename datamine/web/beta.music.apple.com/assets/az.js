@@ -1,12 +1,12 @@
-import { aR as s, Y as f } from "./main.js";
+import { ax as s, ay as f } from "./main.js";
 function u(n, o) {
-  for (var r = 0; r < o.length; r++) {
-    const e = o[r];
+  for (var a = 0; a < o.length; a++) {
+    const e = o[a];
     if (typeof e != "string" && !Array.isArray(e)) {
-      for (const a in e)
-        if (a !== "default" && !(a in n)) {
-          const t = Object.getOwnPropertyDescriptor(e, a);
-          t && Object.defineProperty(n, a, t.get ? t : { enumerable: !0, get: () => e[a] });
+      for (const r in e)
+        if (r !== "default" && !(r in n)) {
+          const t = Object.getOwnPropertyDescriptor(e, r);
+          t && Object.defineProperty(n, r, t.get ? t : { enumerable: !0, get: () => e[r] });
         }
     }
   }
@@ -14,11 +14,11 @@ function u(n, o) {
 }
 var l = { exports: {} };
 (function (n, o) {
-  (function (r, e) {
+  (function (a, e) {
     e(o);
-  })(f, function (r) {
+  })(f, function (a) {
     var e = typeof window < "u" && window.flatpickr !== void 0 ? window.flatpickr : { l10ns: {} },
-      a = {
+      r = {
         weekdays: {
           shorthand: ["B.", "B.e.", "Ç.a.", "Ç.", "C.a.", "C.", "Ş."],
           longhand: ["Bazar", "Bazar ertəsi", "Çərşənbə axşamı", "Çərşənbə", "Cümə axşamı", "Cümə", "Şənbə"],
@@ -51,12 +51,12 @@ var l = { exports: {} };
         amPM: ["GƏ", "GS"],
         time_24hr: !0,
       };
-    e.l10ns.az = a;
+    e.l10ns.az = r;
     var t = e.l10ns;
-    ((r.Azerbaijan = a), (r.default = t), Object.defineProperty(r, "__esModule", { value: !0 }));
+    ((a.Azerbaijan = r), (a.default = t), Object.defineProperty(a, "__esModule", { value: !0 }));
   });
 })(l, l.exports);
 var i = l.exports;
 const d = s(i),
-  y = u({ __proto__: null, default: d }, [i]);
-export { y as a };
+  c = u({ __proto__: null, default: d }, [i]);
+export { c as a };

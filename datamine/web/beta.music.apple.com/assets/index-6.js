@@ -1,4 +1,4 @@
-import { aR as T, Y as q } from "./main.js";
+import { ax as T, ay as q } from "./main.js";
 function I(h, C) {
   for (var l = 0; l < C.length; l++) {
     const s = C[l];
@@ -259,5 +259,5 @@ var O = { exports: {} };
 })(O);
 var x = O.exports;
 const K = T(x),
-  U = I({ __proto__: null, default: K }, [x]);
-export { U as i };
+  $ = I({ __proto__: null, default: K }, [x]);
+export { $ as i };

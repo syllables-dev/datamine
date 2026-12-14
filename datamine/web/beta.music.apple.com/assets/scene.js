@@ -1,4 +1,4 @@
-import { aR as fr, Y as ws } from "./main.js";
+import { ax as fr, ay as ws } from "./main.js";
 var ee = ((e) => (
     (e[(e.WEBGL_LEGACY = 0)] = "WEBGL_LEGACY"),
     (e[(e.WEBGL = 1)] = "WEBGL"),
