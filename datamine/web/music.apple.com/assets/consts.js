@@ -1,0 +1,4 @@
+const S = "com.apple.music.contentchange",
+  _ = { SUCCESS: 0, BAD_REQUEST: 1, SUBSCRIPTION_FAILURE: 2, INTERNAL_ERROR: 3 },
+  I = { CHANNEL_ID_INVALID: 0, TOO_MANY_GLOBAL_SUBSCRIPTIONS: 2, TOO_MANY_DEVICE_APP_SUBSCRIPTIONS: 3 };
+export { S as A, I as C, _ as S };

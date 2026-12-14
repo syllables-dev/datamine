@@ -1,22 +1,27 @@
 @charset "UTF-8";
 .upsell-container.svelte-1genikb {
-  background-image: linear-gradient(119.67deg, #323132, #0d0c0c 16%, #060606, #0d0c0c 84%, #323132);
-  color: var(--systemPrimary-onDark);
+  padding: 40px;
   display: flex;
   flex-direction: column;
-  padding: 40px;
+  color: var(--systemPrimary-onDark);
   text-align: center;
+  background-image: linear-gradient(119.67deg, #323132, #0d0c0c 16%, #060606, #0d0c0c 84%, #323132);
 }
 .upsell__content.svelte-1genikb {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  height: 100%;
-  justify-content: center;
   margin: auto;
   width: 100%;
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .heading.svelte-1genikb {
+  margin: 0 auto 11px;
+  font-size: 28px;
+  line-height: 1.2142857143;
+  font-weight: 600;
+  letter-spacing: 0.007em;
   font-family:
     SF Pro Display,
     SF Pro Icons,
@@ -24,11 +29,6 @@
     Helvetica,
     Arial,
     sans-serif;
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: 0.007em;
-  line-height: 1.2142857143;
-  margin: 0 auto 11px;
 }
 .heading.svelte-1genikb:lang(ar) {
   font-family:
@@ -129,6 +129,10 @@
 }
 @media (min-width: 740px) {
   .heading.svelte-1genikb {
+    font-size: 40px;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: 0;
     font-family:
       SF Pro Display,
       SF Pro Icons,
@@ -136,10 +140,6 @@
       Helvetica,
       Arial,
       sans-serif;
-    font-size: 40px;
-    font-weight: 600;
-    letter-spacing: 0;
-    line-height: 1.1;
   }
   .heading.svelte-1genikb:lang(ar) {
     font-family:
@@ -241,6 +241,10 @@
 }
 @media (min-width: 1000px) {
   .heading.svelte-1genikb {
+    font-size: 48px;
+    line-height: 1.0834933333;
+    font-weight: 600;
+    letter-spacing: -0.003em;
     font-family:
       SF Pro Display,
       SF Pro Icons,
@@ -248,12 +252,11 @@
       Helvetica,
       Arial,
       sans-serif;
-    font-size: 48px;
-    font-weight: 600;
-    letter-spacing: -0.003em;
-    line-height: 1.0834933333;
+    margin-bottom: 15px;
+    max-width: 440px;
   }
   .heading.svelte-1genikb:lang(ar) {
+    letter-spacing: 0;
     font-family:
       SF Pro AR,
       SF Pro AR Display,
@@ -264,9 +267,9 @@
       Helvetica,
       Arial,
       sans-serif;
-    letter-spacing: 0;
   }
   .heading.svelte-1genikb:lang(ja) {
+    letter-spacing: 0;
     font-family:
       SF Pro JP,
       SF Pro Display,
@@ -280,9 +283,9 @@
       Helvetica,
       Arial,
       sans-serif;
-    letter-spacing: 0;
   }
   .heading.svelte-1genikb:lang(ko) {
+    letter-spacing: 0;
     font-family:
       SF Pro KR,
       SF Pro Display,
@@ -296,7 +299,6 @@
       Helvetica,
       Arial,
       sans-serif;
-    letter-spacing: 0;
   }
   .heading.svelte-1genikb:lang(zh) {
     letter-spacing: 0;
@@ -359,6 +361,10 @@
 }
 @media (min-width: 1320px) {
   .heading.svelte-1genikb {
+    font-size: 64px;
+    line-height: 1.0625;
+    font-weight: 600;
+    letter-spacing: -0.009em;
     font-family:
       SF Pro Display,
       SF Pro Icons,
@@ -366,12 +372,9 @@
       Helvetica,
       Arial,
       sans-serif;
-    font-size: 64px;
-    font-weight: 600;
-    letter-spacing: -0.009em;
-    line-height: 1.0625;
   }
   .heading.svelte-1genikb:lang(ar) {
+    letter-spacing: 0;
     font-family:
       SF Pro AR,
       SF Pro AR Display,
@@ -382,9 +385,9 @@
       Helvetica,
       Arial,
       sans-serif;
-    letter-spacing: 0;
   }
   .heading.svelte-1genikb:lang(ja) {
+    letter-spacing: 0;
     font-family:
       SF Pro JP,
       SF Pro Display,
@@ -398,9 +401,9 @@
       Helvetica,
       Arial,
       sans-serif;
-    letter-spacing: 0;
   }
   .heading.svelte-1genikb:lang(ko) {
+    letter-spacing: 0;
     font-family:
       SF Pro KR,
       SF Pro Display,
@@ -414,7 +417,6 @@
       Helvetica,
       Arial,
       sans-serif;
-    letter-spacing: 0;
   }
   .heading.svelte-1genikb:lang(zh) {
     letter-spacing: 0;
@@ -475,12 +477,6 @@
       sans-serif;
   }
 }
-@media (min-width: 1000px) {
-  .heading.svelte-1genikb {
-    margin-bottom: 15px;
-    max-width: 440px;
-  }
-}
 @media (min-width: 1260px) {
   .heading.svelte-1genikb {
     max-width: 640px;
@@ -500,6 +496,13 @@
   }
 }
 .message.svelte-1genikb {
+  margin: 0 auto 32px;
+  max-width: 500px;
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.3846153846;
+  font-weight: 400;
+  letter-spacing: 0;
   font-family:
     SF Pro Text,
     SF Pro Icons,
@@ -507,13 +510,6 @@
     Helvetica,
     Arial,
     sans-serif;
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1.3846153846;
-  margin: 0 auto 32px;
-  max-width: 500px;
-  white-space: pre-line;
 }
 .message.svelte-1genikb:lang(bn),
 .message.svelte-1genikb:lang(gu),
@@ -529,6 +525,7 @@
   line-height: 2.0769630769;
 }
 .message.svelte-1genikb:lang(th) {
+  line-height: 1.9384815385;
   font-family:
     SF Pro TH,
     SF Pro Text,
@@ -537,7 +534,6 @@
     Helvetica,
     Arial,
     sans-serif;
-  line-height: 1.9384815385;
 }
 .message.svelte-1genikb:lang(ar) {
   font-family:
@@ -628,6 +624,10 @@
 }
 @media (min-width: 740px) {
   .message.svelte-1genikb {
+    font-size: 17px;
+    line-height: 1.4118447059;
+    font-weight: 400;
+    letter-spacing: 0;
     font-family:
       SF Pro Text,
       SF Pro Icons,
@@ -635,10 +635,6 @@
       Helvetica,
       Arial,
       sans-serif;
-    font-size: 17px;
-    font-weight: 400;
-    letter-spacing: 0;
-    line-height: 1.4118447059;
   }
   .message.svelte-1genikb:lang(bn),
   .message.svelte-1genikb:lang(gu),
@@ -654,6 +650,7 @@
     line-height: 2.1176470588;
   }
   .message.svelte-1genikb:lang(th) {
+    line-height: 1.9764805882;
     font-family:
       SF Pro TH,
       SF Pro Text,
@@ -662,7 +659,6 @@
       Helvetica,
       Arial,
       sans-serif;
-    line-height: 1.9764805882;
   }
   .message.svelte-1genikb:lang(ar) {
     font-family:
@@ -753,31 +749,31 @@
   }
 }
 .artwork.svelte-1genikb {
-  display: flex;
-  margin-bottom: 15px;
-  max-height: min(100vw - 80px, 500px);
-  overflow: hidden;
   position: relative;
+  display: flex;
+  overflow: hidden;
+  max-height: min(100vw - 80px, 500px);
+  margin-bottom: 15px;
 }
 .artwork__inner.svelte-1genikb {
   --iconOffsetV: 500px;
   --iconOffsetH: 250px;
   --iconSize: min(70vw, 440px);
   --iconSizeMobile: 132px;
-  aspect-ratio: 1;
-  height: var(--iconSizeMobile);
   margin: auto;
-  max-height: 100%;
+  aspect-ratio: 1;
   max-width: 100%;
-  min-height: var(--iconSizeMobile);
+  max-height: 100%;
   width: var(--iconSize);
+  height: var(--iconSizeMobile);
+  min-height: var(--iconSizeMobile);
 }
 @media (min-width: 484px) {
   .artwork__inner.svelte-1genikb {
     --iconSize: 440px;
+    width: calc(100vw - var(--iconOffsetH));
     height: min(100vh - var(--iconOffsetV), 100%);
     max-height: var(--iconSize);
-    width: calc(100vw - var(--iconOffsetH));
   }
 }
 .artwork__image.svelte-1genikb {
@@ -785,11 +781,19 @@
   max-width: 100%;
 }
 .cta-btn.svelte-1genikb {
-  background-color: #fff;
+  margin: 0 auto;
+  padding: 0 1em;
+  min-width: 150px;
+  height: 36px;
   border-radius: 4px;
   color: #000;
+  background-color: #fff;
   flex-shrink: 0;
   font-family: unset !important;
+  font-size: 14px;
+  line-height: 1.2142857143;
+  font-weight: 500;
+  letter-spacing: 0;
   font-family:
     SF Pro Text,
     SF Pro Icons,
@@ -797,14 +801,6 @@
     Helvetica,
     Arial,
     sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  height: 36px;
-  letter-spacing: 0;
-  line-height: 1.2142857143;
-  margin: 0 auto;
-  min-width: 150px;
-  padding: 0 1em;
 }
 .cta-btn.svelte-1genikb:lang(ar) {
   font-family:
@@ -905,6 +901,10 @@
 }
 @media (min-width: 740px) {
   .cta-btn.svelte-1genikb {
+    font-size: 16px;
+    line-height: 1.1875;
+    font-weight: 500;
+    letter-spacing: 0;
     font-family:
       SF Pro Text,
       SF Pro Icons,
@@ -912,10 +912,6 @@
       Helvetica,
       Arial,
       sans-serif;
-    font-size: 16px;
-    font-weight: 500;
-    letter-spacing: 0;
-    line-height: 1.1875;
   }
   .cta-btn.svelte-1genikb:lang(ar) {
     font-family:
@@ -1024,10 +1020,10 @@
   margin-top: 21px;
 }
 .link-with-chevron.svelte-1genikb {
-  align-items: center;
   display: flex;
-  gap: 2px;
+  align-items: center;
   justify-content: center;
+  gap: 2px;
 }
 .link-with-chevron.svelte-1genikb svg {
   height: 10px;

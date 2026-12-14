@@ -1,4 +1,4 @@
-import { r as s, a as m, s as S, e as Ce } from "./mt-metricskit-utils-private.esm.js";
+import { r as s, b as m, s as S, e as Ce } from "./mt-metricskit-utils-private.esm.js";
 import { l as je } from "./mt-client-logger-core.esm.js";
 var D = function () {};
 D.prototype.setDelegate = function (e) {

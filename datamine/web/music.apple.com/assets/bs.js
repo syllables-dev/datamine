@@ -1,19 +1,19 @@
-import { aR as l, Y as u } from "./main.js";
-function f(a, n) {
+import { ax as l, ay as u } from "./main.js";
+function f(o, n) {
   for (var t = 0; t < n.length; t++) {
     const e = n[t];
     if (typeof e != "string" && !Array.isArray(e)) {
       for (const r in e)
-        if (r !== "default" && !(r in a)) {
-          const o = Object.getOwnPropertyDescriptor(e, r);
-          o && Object.defineProperty(a, r, o.get ? o : { enumerable: !0, get: () => e[r] });
+        if (r !== "default" && !(r in o)) {
+          const a = Object.getOwnPropertyDescriptor(e, r);
+          a && Object.defineProperty(o, r, a.get ? a : { enumerable: !0, get: () => e[r] });
         }
     }
   }
-  return Object.freeze(Object.defineProperty(a, Symbol.toStringTag, { value: "Module" }));
+  return Object.freeze(Object.defineProperty(o, Symbol.toStringTag, { value: "Module" }));
 }
 var s = { exports: {} };
-(function (a, n) {
+(function (o, n) {
   (function (t, e) {
     e(n);
   })(u, function (t) {
@@ -44,8 +44,8 @@ var s = { exports: {} };
         time_24hr: !0,
       };
     e.l10ns.bs = r;
-    var o = e.l10ns;
-    ((t.Bosnian = r), (t.default = o), Object.defineProperty(t, "__esModule", { value: !0 }));
+    var a = e.l10ns;
+    ((t.Bosnian = r), (t.default = a), Object.defineProperty(t, "__esModule", { value: !0 }));
   });
 })(s, s.exports);
 var i = s.exports;

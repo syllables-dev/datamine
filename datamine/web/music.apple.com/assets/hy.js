@@ -1,4 +1,4 @@
-import { aR as f, Y as s } from "./main.js";
+import { ax as f, ay as s } from "./main.js";
 function u(o, a) {
   for (var r = 0; r < a.length; r++) {
     const e = a[r];
@@ -62,5 +62,5 @@ var i = { exports: {} };
 })(i, i.exports);
 var l = i.exports;
 const d = f(l),
-  h = u({ __proto__: null, default: d }, [l]);
-export { h };
+  y = u({ __proto__: null, default: d }, [l]);
+export { y as h };

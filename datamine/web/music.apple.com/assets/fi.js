@@ -1,4 +1,4 @@
-import { aR as s, Y as l } from "./main.js";
+import { ax as s, ay as l } from "./main.js";
 function f(u, i) {
   for (var t = 0; t < i.length; t++) {
     const e = i[t];

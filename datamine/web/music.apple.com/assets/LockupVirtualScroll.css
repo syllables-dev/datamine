@@ -1,23 +1,21 @@
 .scrollable-container.svelte-42hu87 {
   --virtualRowColumns: var(--roomGridColumns);
   --virtualRowGridGap: var(--roomGridGap);
-  height: -webkit-fill-available;
+  width: 100%;
   height: -moz-available;
+  height: -webkit-fill-available;
   height: stretch;
-  overflow-y: scroll;
   padding-top: var(--topSpacerHeight, 32px);
   position: absolute;
-  width: 100%;
+  overflow-y: scroll;
   z-index: var(--z-default);
+  --roomGridColumns: 2;
+  --roomGridGap: 10px;
 }
 @supports (-moz-appearance: none) {
   .scrollable-container.svelte-42hu87 {
     height: calc(100% - 32px);
   }
-}
-.scrollable-container.svelte-42hu87 {
-  --roomGridColumns: 2;
-  --roomGridGap: 10px;
 }
 @media (min-width: 415px) {
   .scrollable-container.svelte-42hu87 {
@@ -54,17 +52,17 @@
   height: 50px !important;
 }
 .virtual-row.svelte-42hu87 {
-  align-items: start;
+  padding: 0 var(--bodyGutter) 15px;
   display: grid;
+  align-items: start;
   gap: var(--virtualRowGridGap, 20px);
   grid-template-columns: repeat(var(--virtualRowColumns), 1fr);
   overflow: hidden;
-  padding: 0 var(--bodyGutter) 15px;
 }
 .spacer.svelte-42hu87,
 .virtual-row.svelte-42hu87 {
-  position: absolute;
   width: 100%;
+  position: absolute;
   z-index: var(--z-default);
 }
 .spacer.svelte-42hu87 {
@@ -81,6 +79,6 @@
   z-index: var(--z-default);
 }
 .placeholder-details.svelte-42hu87 {
-  height: 50px;
   margin-top: 4px;
+  height: 50px;
 }

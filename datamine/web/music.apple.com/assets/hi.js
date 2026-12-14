@@ -1,7 +1,7 @@
-import { aR as l, Y as s } from "./main.js";
-function d(r, i) {
-  for (var t = 0; t < i.length; t++) {
-    const e = i[t];
+import { ax as l, ay as s } from "./main.js";
+function d(r, a) {
+  for (var t = 0; t < a.length; t++) {
+    const e = a[t];
     if (typeof e != "string" && !Array.isArray(e)) {
       for (const o in e)
         if (o !== "default" && !(o in r)) {
@@ -12,10 +12,10 @@ function d(r, i) {
   }
   return Object.freeze(Object.defineProperty(r, Symbol.toStringTag, { value: "Module" }));
 }
-var a = { exports: {} };
-(function (r, i) {
+var i = { exports: {} };
+(function (r, a) {
   (function (t, e) {
-    e(i);
+    e(a);
   })(s, function (t) {
     var e = typeof window < "u" && window.flatpickr !== void 0 ? window.flatpickr : { l10ns: {} },
       o = {
@@ -45,8 +45,8 @@ var a = { exports: {} };
     var n = e.l10ns;
     ((t.Hindi = o), (t.default = n), Object.defineProperty(t, "__esModule", { value: !0 }));
   });
-})(a, a.exports);
-var f = a.exports;
+})(i, i.exports);
+var f = i.exports;
 const u = l(f),
   p = d({ __proto__: null, default: u }, [f]);
 export { p as h };
