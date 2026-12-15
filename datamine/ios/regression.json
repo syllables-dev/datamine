@@ -1,15 +1,15 @@
 {
   "from": {
-    "build": "24C5058a",
-    "ipsw": "https://updates.cdn-apple.com/2026FallSeed/5899058e-f608-449d-936b-576be42e8fc3/iPhone18,1_27.3_24C5058a_Restore.ipsw",
-    "released": "2026-11-30",
-    "version": "27.3 beta 3"
-  },
-  "to": {
     "build": "24C65",
     "ipsw": "https://updates.cdn-apple.com/2026FallFCS/57692996-b038-4ecb-83bc-a9802c898a43/iPhone18,1_27.3_24C65_Restore.ipsw",
     "released": "2026-12-07",
     "version": "27.3 RC"
+  },
+  "to": {
+    "build": "24C69",
+    "ipsw": "https://updates.cdn-apple.com/2026FallFCS/fb00106d-b483-4b52-94be-7716af3d1830/iPhone18,1_27.3_24C69_Restore.ipsw",
+    "released": "2026-12-14",
+    "version": "27.3"
   },
   "gained": [],
   "removed": [],

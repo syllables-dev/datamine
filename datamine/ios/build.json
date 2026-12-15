@@ -1,6 +1,6 @@
 {
-  "build": "24C65",
-  "ipsw": "https://updates.cdn-apple.com/2026FallFCS/57692996-b038-4ecb-83bc-a9802c898a43/iPhone18,1_27.3_24C65_Restore.ipsw",
-  "released": "2026-12-07",
-  "version": "27.3 RC"
+  "build": "24C69",
+  "ipsw": "https://updates.cdn-apple.com/2026FallFCS/fb00106d-b483-4b52-94be-7716af3d1830/iPhone18,1_27.3_24C69_Restore.ipsw",
+  "released": "2026-12-14",
+  "version": "27.3"
 }
