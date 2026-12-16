@@ -2448,14 +2448,6 @@
     "DevelopmentPhase": "FeatureComplete"
    }
   },
-  "MediaPlayer/UserProfileExplicitAllowed": {
-   "images": [
-    "MediaPlayer"
-   ],
-   "declared": {
-    "DevelopmentPhase": "FeatureComplete"
-   }
-  },
   "MediaPlayer/WranglerAttribution": {
    "images": [
     "MediaPlaybackCore"
@@ -3082,6 +3074,27 @@
   },
   "MusicKit/yuma": {
    "images": [],
+   "declared": {
+    "DevelopmentPhase": "FeatureComplete"
+   }
+  },
+  "MusicUI/ConversationalSearch": {
+   "images": [
+    "MusicUI"
+   ],
+   "declared": {
+    "DevelopmentPhase": "FeatureComplete"
+   }
+  },
+  "MusicUI/ConversationalSearchBypassEligibility": {
+   "images": [
+    "MusicUI"
+   ]
+  },
+  "MusicUI/ConversationalSearchConsentBeforeSearch": {
+   "images": [
+    "MusicUI"
+   ],
    "declared": {
     "DevelopmentPhase": "FeatureComplete"
    }
@@ -3719,10 +3732,7 @@
   "Podcasts/HomePodPersonalizedExplicitContentSetting": {
    "images": [
     "PodcastsFoundation"
-   ],
-   "declared": {
-    "DevelopmentPhase": "FeatureComplete"
-   }
+   ]
   },
   "Podcasts/HomeStations": {
    "images": [
@@ -3986,6 +3996,11 @@
     "PodcastsFoundation"
    ]
   },
+  "Podcasts/SiriAppleTVPlayEntityDonation": {
+   "images": [
+    "PodcastsFoundation"
+   ]
+  },
   "Podcasts/SiriDonateToSpotlightCascadeTV": {
    "images": [
     "PodcastsFoundation"
@@ -4162,6 +4177,14 @@
     "PodcastsFoundation"
    ]
   },
+  "Podcasts/UseNewPremiumHLSVideoQueryParam": {
+   "images": [
+    "PodcastsFoundation"
+   ],
+   "declared": {
+    "DevelopmentPhase": "FeatureComplete"
+   }
+  },
   "Podcasts/UseShowPageTallForBackdrop": {
    "images": [
     "PodcastsFoundation"
@@ -4206,6 +4229,11 @@
    "declared": {
     "DevelopmentPhase": "FeatureComplete"
    }
+  },
+  "ServicesConversationUI/StandaloneChat": {
+   "images": [
+    "AppleMediaServices"
+   ]
   },
   "ShazamKit/Zeus": {
    "images": [
@@ -5235,7 +5263,7 @@
     "VideosUI"
    ],
    "declared": {
-    "Enabled": true
+    "DevelopmentPhase": "FeatureComplete"
    }
   },
   "TVApp/malone": {
@@ -5310,7 +5338,7 @@
     "VideosUI"
    ],
    "declared": {
-    "Enabled": true
+    "DevelopmentPhase": "FeatureComplete"
    }
   },
   "TVApp/redsnapper": {

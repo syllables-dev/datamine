@@ -883,6 +883,10 @@
   "AdaptiveMusic:AdaptiveMusic.UploadedAudioPlaylistAttributes.CodingKeys": [
    "name"
   ],
+  "AppleMediaServices:AppleMediaServices.AEADKey.CodingKeys": [
+   "secretKey",
+   "nonce"
+  ],
   "AppleMediaServices:AppleMediaServices.AMSItsMeTraceIDTaskPayload.CodingKeys": [
    "itsMeTraceId"
   ],
@@ -994,6 +998,16 @@
    "accountDSID",
    "bundleId"
   ],
+  "AppleMediaServices:AppleMediaServices.DocumentUploadResult.CodingKeys": [
+   "sdsEncryptedData"
+  ],
+  "AppleMediaServices:AppleMediaServices.EncryptedMessage.CodingKeys": [
+   "algorithm",
+   "sender",
+   "recipient",
+   "keys",
+   "messages"
+  ],
   "AppleMediaServices:AppleMediaServices.EndpointModel.CodingKeys": [
    "updateToken",
    "getToken",
@@ -1071,6 +1085,18 @@
    "height",
    "url",
    "width"
+  ],
+  "AppleMediaServices:AppleMediaServices.HPKEEnvelope.CodingKeys": [
+   "algorithm",
+   "params",
+   "data"
+  ],
+  "AppleMediaServices:AppleMediaServices.HPKEParams.CodingKeys": [
+   "mode",
+   "pkEm",
+   "pkRHash",
+   "pub_key_hash",
+   "infoHash"
   ],
   "AppleMediaServices:AppleMediaServices.MediaRestrictionsBagModel.CodingKeys": [
    "restrictionsSetup",
@@ -1318,6 +1344,9 @@
    "configs",
    "configsForOnDemandRotation"
   ],
+  "AppleMediaServices:AppleMediaServices.ProofingData.CodingKeys": [
+   "uploadedData"
+  ],
   "AppleMediaServices:AppleMediaServices.RecommendedContentRatings.CodingKeys": [
    "href",
    "data"
@@ -1488,6 +1517,16 @@
    "schemesThatOverrideTrustedDomains",
    "restrictedUrls",
    "redirects-explicitly-allowed"
+  ],
+  "AppleMediaServices:AppleMediaServices.UploadedData.CodingKeys": [
+   "keyId",
+   "attributeId",
+   "dataInfo"
+  ],
+  "AppleMediaServices:AppleMediaServices.UploadedDataInfo.CodingKeys": [
+   "recordId",
+   "size",
+   "contentHash"
   ],
   "AppleMediaServices:AppleMediaServices.extension.CodingKeys": [
    "ratingSystem",
@@ -9545,6 +9584,7 @@
    "downloadedMediaKinds",
    "requiresAssetToken",
    "assetTokenExpirationDate",
+   "localAssetProtectionScheme",
    "episodeNumber",
    "seasonNumber",
    "podcastIsSerial",
