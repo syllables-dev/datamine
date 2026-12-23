@@ -1,6 +1,6 @@
 {
-  "build": "24C69",
-  "ipsw": "https://updates.cdn-apple.com/2026FallFCS/fb00106d-b483-4b52-94be-7716af3d1830/iPhone18,1_27.3_24C69_Restore.ipsw",
-  "released": "2026-12-14",
-  "version": "27.3"
+  "build": "24D5036l",
+  "ipsw": "https://updates.cdn-apple.com/2026WinterSeed/49c3fcc1-446a-4e41-ba18-7560c1230db8/iPhone18,1_27.4_24D5036l_Restore.ipsw",
+  "released": "2026-12-22",
+  "version": "27.4 beta"
 }

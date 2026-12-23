@@ -251,13 +251,43 @@
    "scheme": null,
    "host": null,
    "path": "{x}/v1/assistant/query/{x}",
-   "params": {},
+   "params": {
+    "cc": [
+     "{none}"
+    ],
+    "clientId": [
+     "{none}"
+    ],
+    "l": [
+     "{none}"
+    ],
+    "platform": [
+     "{none}"
+    ],
+    "restrict": [
+     ","
+    ],
+    "restrict[siri]": [
+     "internalBuild",
+     "internalBuild,internalBuild"
+    ],
+    "timezone": [
+     "{none}"
+    ],
+    "with": [
+     ","
+    ],
+    "with[siri]": [
+     "internalBuild",
+     "internalBuild,internalBuild"
+    ]
+   },
    "headers": {},
    "body": false,
    "sources": [
     "OmniSearch"
    ],
-   "inferredParams": false
+   "inferredParams": true
   },
   {
    "methodSource": "set on request",
@@ -2699,11 +2729,13 @@
     ],
     "ComponentName": [
      "Music",
-     "{none}"
+     "{none}",
+     "{x}"
     ],
     "ComponentVersion": [
      "All",
-     "{none}"
+     "{none}",
+     "{x}"
     ],
     "DeleteOnAttach": [
      "1"
@@ -2877,6 +2909,9 @@
      "Basic"
     ],
     "ptc": [
+     "{x}"
+    ],
+    "q": [
      "{x}"
     ],
     "redirect_uri": [
@@ -4688,6 +4723,22 @@
    "body": false,
    "sources": [
     "HealthContentDaemon"
+   ],
+   "inferredParams": false
+  },
+  {
+   "methodSource": "Foundation default",
+   "possibleMethods": [],
+   "category": "other",
+   "method": "GET",
+   "scheme": null,
+   "host": null,
+   "path": "{x}/SearchAttachments",
+   "params": {},
+   "headers": {},
+   "body": false,
+   "sources": [
+    "SafariSharedUI"
    ],
    "inferredParams": false
   },
@@ -6754,7 +6805,7 @@
      "Please attach a sysdiagnose, screenshot, timestamp",
      "{none}",
      "{x}",
-     "{x}Please attach a sysdiagnose, screenshot, timestamp.\n\n\n{x}"
+     "{x}Please attach a sysdiagnose, screenshot, timestamp.\n\n\nMissing underlying debug description."
     ],
     "IncludeDevicePrefixInTitle": [
      "1"
@@ -6768,7 +6819,7 @@
     "Title": [
      "Collaboration: Unexpected error",
      "Unable to save playlist",
-     "[Anthem] TTR: Server Error",
+     "[Anthem] TTR: ",
      "{none}",
      "{x}"
     ],
@@ -6999,6 +7050,22 @@
    "body": false,
    "sources": [
     "TVAppServices"
+   ],
+   "inferredParams": false
+  },
+  {
+   "methodSource": "Foundation default",
+   "possibleMethods": [],
+   "category": "other",
+   "method": "GET",
+   "scheme": null,
+   "host": null,
+   "path": "{x}/{x}.json",
+   "params": {},
+   "headers": {},
+   "body": false,
+   "sources": [
+    "SafariSharedUI"
    ],
    "inferredParams": false
   },
@@ -7331,14 +7398,39 @@
    "scheme": null,
    "host": null,
    "path": "{x}/{x}/{x}",
-   "params": {},
+   "params": {
+    "cc": [
+     "{none}"
+    ],
+    "clientId": [
+     "{none}"
+    ],
+    "l": [
+     "{none}"
+    ],
+    "platform": [
+     "{none}"
+    ],
+    "restrict[siri]": [
+     "internalBuild",
+     "internalBuild,internalBuild"
+    ],
+    "timezone": [
+     "{none}"
+    ],
+    "with[siri]": [
+     "internalBuild",
+     "internalBuild,internalBuild"
+    ]
+   },
    "headers": {},
    "body": false,
    "sources": [
     "MigrationKit",
-    "OmniSearch"
+    "OmniSearch",
+    "SafariSharedUI"
    ],
-   "inferredParams": false
+   "inferredParams": true
   },
   {
    "methodSource": "Foundation default",
@@ -8200,8 +8292,9 @@
      "Please attach a sysdiagnose, screenshot, timestamp",
      "{none}",
      "{x}",
+     "{x}:{x}",
      "{x}Attempted to perform unsupported action.\n\n\nError: {x}\n\nActionable State: {x} with overriding status of {x}",
-     "{x}Please attach a sysdiagnose, screenshot, timestamp.\n\n\n{x}"
+     "{x}Please attach a sysdiagnose, screenshot, timestamp.\n\n\nMissing underlying debug description."
     ],
     "IncludeDevicePrefixInTitle": [
      "1"
@@ -8218,7 +8311,7 @@
     "Title": [
      "Collaboration: Unexpected error",
      "Unable to save playlist",
-     "[Anthem] TTR: Server Error",
+     "[Anthem] TTR: ",
      "{none}",
      "{x}",
      "{x}: {x}"
@@ -8630,6 +8723,85 @@
     "PodcastsFoundation"
    ],
    "inferredParams": false
+  },
+  {
+   "methodSource": "set on request",
+   "possibleMethods": [],
+   "category": "other",
+   "method": "GET",
+   "scheme": null,
+   "host": "searchbox.googleapis.com",
+   "path": "/v1:establishSession",
+   "params": {},
+   "headers": {
+    "Accept": [
+     "application/json"
+    ],
+    "X-Goog-Api-Key": [
+     "{?}"
+    ]
+   },
+   "body": false,
+   "sources": [
+    "SafariSharedUI"
+   ],
+   "inferredParams": false
+  },
+  {
+   "methodSource": "set on request",
+   "possibleMethods": [],
+   "category": "other",
+   "method": "POST",
+   "scheme": null,
+   "host": "searchbox.googleapis.com",
+   "path": "/v1:fetchSearchUrl",
+   "params": {},
+   "headers": {
+    "Accept": [
+     "application/json"
+    ],
+    "Content-Type": [
+     "application/json"
+    ],
+    "X-Goog-Api-Key": [
+     "{?}"
+    ]
+   },
+   "body": true,
+   "sources": [
+    "SafariSharedUI"
+   ],
+   "inferredParams": false
+  },
+  {
+   "methodSource": "set on request",
+   "possibleMethods": [],
+   "category": "other",
+   "method": "POST",
+   "scheme": null,
+   "host": "searchbox.googleapis.com",
+   "path": "/v1:uploadMedia",
+   "params": {
+    "gsessionid": [
+     "{none}"
+    ]
+   },
+   "headers": {
+    "Accept": [
+     "application/json"
+    ],
+    "Content-Type": [
+     "application/json"
+    ],
+    "X-Goog-Api-Key": [
+     "{?}"
+    ]
+   },
+   "body": true,
+   "sources": [
+    "SafariSharedUI"
+   ],
+   "inferredParams": true
   },
   {
    "methodSource": "Foundation default",
@@ -12233,6 +12405,16 @@
    "templates": [],
    "domains": []
   },
+  "gsessionid": {
+   "values": [
+    "{dynamic}"
+   ],
+   "images": [
+    "SafariSharedUI"
+   ],
+   "templates": [],
+   "domains": []
+  },
   "guid": {
    "values": [
     "{dynamic}"
@@ -13469,6 +13651,16 @@
    "templates": [],
    "domains": []
   },
+  "q": {
+   "values": [
+    "{dynamic}"
+   ],
+   "images": [
+    "SafariSharedUI"
+   ],
+   "templates": [],
+   "domains": []
+  },
   "redef[multiple-system-operators]": {
    "values": [
     "tv-providers"
@@ -14351,6 +14543,15 @@
   ],
   "/v1/urlAccessTokens": [
    "NewsLiveActivitiesCore"
+  ],
+  "/v1:establishSession": [
+   "SafariSharedUI"
+  ],
+  "/v1:fetchSearchUrl": [
+   "SafariSharedUI"
+  ],
+  "/v1:uploadMedia": [
+   "SafariSharedUI"
   ],
   "/{unknown}": [
    "Music",
