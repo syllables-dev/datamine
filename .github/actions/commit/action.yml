@@ -1,0 +1,39 @@
+name: commit
+description: Commit changed files as github-actions and push them
+
+inputs:
+  path:
+    description: Path to stage
+    required: true
+
+outputs:
+  changed:
+    description: Whether anything was committed
+    value: ${{ steps.commit.outputs.changed }}
+  sha:
+    description: Pushed commit
+    value: ${{ steps.commit.outputs.sha }}
+
+runs:
+  using: composite
+  steps:
+    - id: commit
+      shell: bash
+      env:
+        TARGET: ${{ inputs.path }}
+      run: |
+        git add --all -- "$TARGET"
+        if git diff --cached --quiet; then
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit --file .datamine/commit.txt
+        for attempt in 1 2 3 4 5; do
+          git pull --rebase && git push && break
+          sleep $((attempt * 3))
+        done
+        git diff --quiet "@{upstream}" HEAD
+        echo "changed=true" >> "$GITHUB_OUTPUT"
+        echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"

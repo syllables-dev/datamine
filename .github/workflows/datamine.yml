@@ -27,28 +27,13 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run datamine:web --target=${{ matrix.target }}
       - id: commit
-        run: |
-          git add --all
-          if git diff --cached --quiet; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --file .datamine/commit.txt
-          for attempt in 1 2 3 4 5; do
-            git pull --rebase && git push && break
-            sleep $((attempt * 3))
-          done
-          git diff --quiet "@{upstream}" HEAD
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-          echo "url=${{ github.server_url }}/${{ github.repository }}/commit/$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        uses: ./.github/actions/commit
+        with:
+          path: .
       - if: steps.commit.outputs.changed == 'true'
         run: bun run notify:web
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ vars.DISCORD_CHANNEL_ID }}
           COMMIT_SHA: ${{ steps.commit.outputs.sha }}
-          COMMIT_URL: ${{ steps.commit.outputs.url }}
           GITHUB_TOKEN: ${{ github.token }}
