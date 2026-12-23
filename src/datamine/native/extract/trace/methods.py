@@ -6,6 +6,7 @@ from extract.binary.arm64 import branch_destination, disassemble, is_bl, operand
 from extract.trace.linking import neighbours, reference_graph
 
 method_case = re.compile(r"DataRequestV6MethodO(\d+)([a-z]+)\w*WC$")
+page_load = re.compile(r"\[(x\d+)(?:, #(0x[0-9a-f]+|\d+))?\]$")
 outlined_limit = 16
 argument_window = 48
 chain_depth = 8
@@ -35,8 +36,8 @@ def method_case_loads(target, start, end, follow_outlined=True):
                 found.extend(method_case_loads(target, callee, callee_end, False))
         elif instruction.mnemonic == "adrp":
             pages[parts[0]] = int(parts[1][1:], 0)
-        elif instruction.mnemonic == "ldr" and len(parts) == 3 and parts[1].startswith("[") and parts[1][1:] in pages and parts[2].endswith("]"):
-            pointer = memory.load_pointer(pages[parts[1][1:]] + int(parts[2].rstrip("]")[1:], 0))
+        elif instruction.mnemonic == "ldr" and (load := page_load.search(instruction.op_str)) and load.group(1) in pages:
+            pointer = memory.load_pointer(pages[load.group(1)] + int(load.group(2) or "0", 0))
             name = pointer[1] if isinstance(pointer, tuple) else symbols.get(pointer) if isinstance(pointer, int) else ""
             match = method_case.search(name or "")
             if match:
