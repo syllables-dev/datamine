@@ -1540,11 +1540,6 @@
    "tv",
    "external"
   ],
-  "PodcastsFoundation:PodcastsFoundation.AssetProtectionScheme": [
-   "none",
-   "fairPlay",
-   "token"
-  ],
   "PodcastsFoundation:PodcastsFoundation.AssetToken.TokenType": [
    "cat"
   ],
@@ -1639,7 +1634,6 @@
    "categories",
    "chapters",
    "alternateAssets",
-   "premiumHLSVideo",
    "premiumVideo"
   ],
   "PodcastsFoundation:PodcastsFoundation.MediaRequest.MediaRequestActionType": [
@@ -2407,73 +2401,6 @@
    "summarizedAnswer",
    "unknown"
   ],
-  "OmniSearch:OmniSearch.MCADomain": [
-   "music",
-   "apps",
-   "podcasts",
-   "videos"
-  ],
-  "OmniSearch:OmniSearch.MCARole": [
-   "user",
-   "assistant"
-  ],
-  "OmniSearch:OmniSearch.MCAQueryRequest.CodingKeys": [
-   "responseMode",
-   "context",
-   "input"
-  ],
-  "OmniSearch:OmniSearch.MCAQueryContext.CodingKeys": [
-   "version",
-   "domains",
-   "continue"
-  ],
-  "OmniSearch:OmniSearch.MCAChatRequest.CodingKeys": [
-   "responseMode",
-   "conversation",
-   "messages"
-  ],
-  "OmniSearch:OmniSearch.MCAConversationInit.CodingKeys": [
-   "sharedContext",
-   "version",
-   "domains",
-   "continue"
-  ],
-  "OmniSearch:OmniSearch.MCAConversationContinue.CodingKeys": [
-   "id",
-   "lastMessage"
-  ],
-  "OmniSearch:OmniSearch.MCARequestContent.ContentCodingKeys": [
-   "type",
-   "text"
-  ],
-  "OmniSearch:OmniSearch.MCAEntityReference.Kind": [
-   "songs",
-   "albums",
-   "playlists",
-   "artists",
-   "stations",
-   "videos",
-   "movies",
-   "shows",
-   "episodes",
-   "apps"
-  ],
-  "OmniSearch:OmniSearch.MCAResponseContent.TypeCodingKey": [
-   "type"
-  ],
-  "OmniSearch:OmniSearch.MCAResponseStatus": [
-   "success",
-   "error"
-  ],
-  "OmniSearch:OmniSearch.MCASSEEventType": [
-   "response-start",
-   "message-content",
-   "thought",
-   "content",
-   "response-finish",
-   "failure",
-   "error"
-  ],
   "OmniSearch:OmniSearch.SearchEntity.CodingKeys": [
    "source",
    "card",
@@ -3106,6 +3033,73 @@
    "typo",
    "compoundWord"
   ],
+  "OmniSearch:OmniSearch.MCADomain": [
+   "music",
+   "apps",
+   "podcasts",
+   "videos"
+  ],
+  "OmniSearch:OmniSearch.MCARole": [
+   "user",
+   "assistant"
+  ],
+  "OmniSearch:OmniSearch.MCAQueryRequest.CodingKeys": [
+   "responseMode",
+   "context",
+   "input"
+  ],
+  "OmniSearch:OmniSearch.MCAQueryContext.CodingKeys": [
+   "version",
+   "domains",
+   "continue"
+  ],
+  "OmniSearch:OmniSearch.MCAChatRequest.CodingKeys": [
+   "responseMode",
+   "conversation",
+   "messages"
+  ],
+  "OmniSearch:OmniSearch.MCAConversationInit.CodingKeys": [
+   "sharedContext",
+   "version",
+   "domains",
+   "continue"
+  ],
+  "OmniSearch:OmniSearch.MCAConversationContinue.CodingKeys": [
+   "id",
+   "lastMessage"
+  ],
+  "OmniSearch:OmniSearch.MCARequestContent.ContentCodingKeys": [
+   "type",
+   "text"
+  ],
+  "OmniSearch:OmniSearch.MCAEntityReference.Kind": [
+   "songs",
+   "albums",
+   "playlists",
+   "artists",
+   "stations",
+   "videos",
+   "movies",
+   "shows",
+   "episodes",
+   "apps"
+  ],
+  "OmniSearch:OmniSearch.MCAResponseContent.TypeCodingKey": [
+   "type"
+  ],
+  "OmniSearch:OmniSearch.MCAResponseStatus": [
+   "success",
+   "error"
+  ],
+  "OmniSearch:OmniSearch.MCASSEEventType": [
+   "response-start",
+   "message-content",
+   "thought",
+   "content",
+   "response-finish",
+   "failure",
+   "error"
+  ],
   "OmniSearch:OmniSearch.SearchHomeScope": [
    "specific",
    "everywhere",
@@ -3407,12 +3401,59 @@
    "restrictedUrls",
    "redirects-explicitly-allowed"
   ],
+  "AppleMediaServices:AppleMediaServices.PIAccountKeypair.CodingKeys": [
+   "privateKeyData"
+  ],
+  "AppleMediaServices:AppleMediaServices.PIDeviceKeypair.CodingKeys": [
+   "privateKeyData"
+  ],
+  "AppleMediaServices:AppleMediaServices.PIScheduledRotationConfigurationUpdate.Behavior": [
+   "rotateNow",
+   "rotateAccordingToUpdatedSchedule",
+   "resetLastRotationDateToNow"
+  ],
   "AppleMediaServices:AppleMediaServices.DocumentType": [
    "idCardFront",
    "idCardBack"
   ],
+  "AppleMediaServices:AppleMediaServices.AgeGroupRelationships.CodingKeys": [
+   "recommended-content-ratings"
+  ],
+  "AppleMediaServices:AppleMediaServices.SuggestedRatingsProviderBagModel.CodingKeys": [
+   "videoAgeGroupContentPoliciesUrlTemplate"
+  ],
   "AppleMediaServices:AppleMediaServices.PaymentConfirmationResult.CodingKeys": [
    "paymentConfirmationChoice"
+  ],
+  "AppleMediaServices:AppleMediaServices.MusicRestriction": [
+   "CLEAN",
+   "EXPLICIT"
+  ],
+  "AppleMediaServices:AppleMediaServices.MediaRestrictionsBagModel.CodingKeys": [
+   "restrictionsSetup",
+   "restrictionsEdit",
+   "restrictionsGet",
+   "restrictionsDisable",
+   "profileLockSetup",
+   "profileLockEdit",
+   "profileLockDelete",
+   "profileLockVerify"
+  ],
+  "AppleMediaServices:AppleMediaServices.MediaRestrictionsQRAuthTaskBagModel.CodingKeys": [
+   "restrictionsQRAuthSetup",
+   "restrictionsQRAuthPolling"
+  ],
+  "AppleMediaServices:AppleMediaServices.extension.CodingKeys": [
+   "ratingSystem",
+   "ratingValue"
+  ],
+  "AppleMediaServices:AppleMediaServices.AMSURLPattern.Component.CodingKeys": [
+   "/",
+   "?"
+  ],
+  "AppleMediaServices:AppleMediaServices.AMSURLPattern.Config.Presentation.CodingKeys": [
+   "style",
+   "subsystem"
   ],
   "AppleMediaServices:AppleMediaServices.PrivateIdentifiersBagModelConfigRotationBehavior": [
    "now",
@@ -3449,29 +3490,6 @@
    "min",
    "max",
    "fraction"
-  ],
-  "AppleMediaServices:AppleMediaServices.ConsumerIDRotateBagModel.CodingKeys": [
-   "generateConsumerId",
-   "resetable-metrics-identifiers-linkable"
-  ],
-  "AppleMediaServices:AppleMediaServices.AMSURLPattern.Component.CodingKeys": [
-   "/",
-   "?"
-  ],
-  "AppleMediaServices:AppleMediaServices.AMSURLPattern.Config.Presentation.CodingKeys": [
-   "style",
-   "subsystem"
-  ],
-  "AppleMediaServices:AppleMediaServices.PIAccountKeypair.CodingKeys": [
-   "privateKeyData"
-  ],
-  "AppleMediaServices:AppleMediaServices.PIDeviceKeypair.CodingKeys": [
-   "privateKeyData"
-  ],
-  "AppleMediaServices:AppleMediaServices.PIScheduledRotationConfigurationUpdate.Behavior": [
-   "rotateNow",
-   "rotateAccordingToUpdatedSchedule",
-   "resetLastRotationDateToNow"
   ],
   "AppleMediaServices:AppleMediaServices.ApplePayBagModel.CodingKeys": [
    "auto-enrollment-percentage",
@@ -3517,35 +3535,6 @@
    "hasConsented",
    "developerSilentAuthToken"
   ],
-  "AppleMediaServices:AppleMediaServices.MusicRestriction": [
-   "CLEAN",
-   "EXPLICIT"
-  ],
-  "AppleMediaServices:AppleMediaServices.MediaRestrictionsBagModel.CodingKeys": [
-   "restrictionsSetup",
-   "restrictionsEdit",
-   "restrictionsGet",
-   "restrictionsDisable",
-   "profileLockSetup",
-   "profileLockEdit",
-   "profileLockDelete",
-   "profileLockVerify"
-  ],
-  "AppleMediaServices:AppleMediaServices.MediaRestrictionsQRAuthTaskBagModel.CodingKeys": [
-   "restrictionsQRAuthSetup",
-   "restrictionsQRAuthPolling"
-  ],
-  "AppleMediaServices:AppleMediaServices.extension.CodingKeys": [
-   "ratingSystem",
-   "ratingValue"
-  ],
-  "AppleMediaServices:AppleMediaServices.HPKEParams.CodingKeys": [
-   "mode",
-   "pkEm",
-   "pkRHash",
-   "pub_key_hash",
-   "infoHash"
-  ],
   "AppleMediaServices:AppleMediaServices.ExpressCheckoutBagModel.CodingKeys": [
    "applePayExpressCheckoutEnabled",
    "applePayExpressCheckoutShouldCheckForWalletBiometrics"
@@ -3560,12 +3549,6 @@
   "AppleMediaServices:AppleMediaServices.ExpressCheckoutManagePaymentParams.CodingKeys": [
    "mtPageRef",
    "context"
-  ],
-  "AppleMediaServices:AppleMediaServices.AgeGroupRelationships.CodingKeys": [
-   "recommended-content-ratings"
-  ],
-  "AppleMediaServices:AppleMediaServices.SuggestedRatingsProviderBagModel.CodingKeys": [
-   "videoAgeGroupContentPoliciesUrlTemplate"
   ],
   "AppleMediaServices:AppleMediaServices.ExpressCheckoutPaymentChoices.CodingKeys": [
    "title",
@@ -3735,13 +3718,16 @@
    "handOff",
    "support"
   ],
+  "AppleMediaServices:AppleMediaServices.ConsumerIDRotateBagModel.CodingKeys": [
+   "generateConsumerId",
+   "resetable-metrics-identifiers-linkable"
+  ],
   "AppleMediaServices:AppleMediaServices.FeatureFlags": [
    "7AEA1493-37F2-4E27-ABB3-B159A6AF7AED",
    "F182AC40-520D-4E45-A32F-E8DB6C76CF02",
    "64563FBF-C7CA-437C-BC6F-AC0AE05DBB59",
    "0C4FF871-8ED9-4DE0-A68E-2F63BB18AB9B",
    "38BC2C08-01A6-451D-9ABE-791707FBD11C",
-   "4E4F0B5E-539A-4EF0-8062-C3255C2902BF",
    "solariumAMS",
    "A590F779-F2BD-42E1-A4A4-946D586A44A4"
   ],
@@ -5233,6 +5219,28 @@
    "default",
    "warning"
   ],
+  "Music:Music.MultiDeviceTester.Device.CodingKeys": [
+   "name",
+   "symbol",
+   "screenSize",
+   "pointsPerInch",
+   "safeArea",
+   "cornerRadius",
+   "idiom",
+   "portraitSizeClasses",
+   "landscapeSizeClasses",
+   "notch",
+   "homeIndicator"
+  ],
+  "Music:Music.MultiDeviceTester.Device.SizeClasses.CodingKeys": [
+   "horizontal",
+   "vertical"
+  ],
+  "Music:Music.MultiDeviceTester.Settings.CodingKeys": [
+   "devices",
+   "orientation",
+   "renderingMode"
+  ],
   "Music:Music.ArtworkSmartTransition.DrawError": [
    "missingCommandBuffer",
    "missingRenderPassDescriptor",
@@ -5257,28 +5265,6 @@
   "Music:Music.LibraryDownloadingViewController.Section": [
    "cancelAll",
    "downloads"
-  ],
-  "Music:Music.MultiDeviceTester.Device.CodingKeys": [
-   "name",
-   "symbol",
-   "screenSize",
-   "pointsPerInch",
-   "safeArea",
-   "cornerRadius",
-   "idiom",
-   "portraitSizeClasses",
-   "landscapeSizeClasses",
-   "notch",
-   "homeIndicator"
-  ],
-  "Music:Music.MultiDeviceTester.Device.SizeClasses.CodingKeys": [
-   "horizontal",
-   "vertical"
-  ],
-  "Music:Music.MultiDeviceTester.Settings.CodingKeys": [
-   "devices",
-   "orientation",
-   "renderingMode"
   ],
   "Music:Music.extension.WidgetUserDefaultsKey": [
    "recommendationsWidgetRefreshTTLBagValue",

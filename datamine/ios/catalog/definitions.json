@@ -17,9 +17,6 @@
     "x0": "certHash"
    },
    {
-    "x0": "chain_pem"
-   },
-   {
     "x0": "code"
    },
    {
@@ -68,9 +65,6 @@
     "x0": "identifier"
    },
    {
-    "x0": "intermediate"
-   },
-   {
     "x0": "ivs"
    },
    {
@@ -78,9 +72,6 @@
    },
    {
     "x0": "kind"
-   },
-   {
-    "x0": "leaf"
    },
    {
     "x0": "message"
