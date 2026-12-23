@@ -1,4 +1,4 @@
-import { warn } from "@/lib/expect";
+import { warn } from "@/lib/annotations";
 import { get } from "@/lib/http";
 
 import { isSkippedAsset } from "./assets";

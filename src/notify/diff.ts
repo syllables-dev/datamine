@@ -1,21 +1,11 @@
-export interface Section {
-  added: string[];
-  removed: string[];
-  updated: [string, string][];
-}
-
-export const counts = (section: Section) =>
-  `+${section.added.length} -${section.removed.length} ~${section.updated.length}`;
-
-export const isEmpty = (section: Section) =>
-  section.added.length + section.removed.length + section.updated.length === 0;
+import type { Section } from "@/lib/section";
 
 const flatten = (line: string, max: number) => {
   const flat = line.replaceAll("\n", "\\n");
   return flat.length > max ? `${flat.slice(0, max)}...` : flat;
 };
 
-export const diffLines = (section: Section, max = 300) => {
+export const diffLines = (section: Section, max: number) => {
   const groups: string[][] = [];
   if (section.added.length > 0) {
     groups.push([

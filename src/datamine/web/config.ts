@@ -1,10 +1,12 @@
-import { fromRoot } from "@/config";
+import { fromRoot, reportsDir } from "@/config";
 
 import type { Target } from "@/datamine/web/types";
 
 export const locale = "en-us";
 
 export const webDir = fromRoot("datamine/web");
+
+export const reportsPath = `${reportsDir}/reports.json`;
 
 export const targets: Target[] = [
   {

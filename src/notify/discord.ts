@@ -1,13 +1,25 @@
-import { batchEmbeds } from "@/discord/components";
+import { batchEmbeds, linkButton } from "@/discord/components";
 import { codeBlock } from "@/lib/markdown";
+import { byTier, isHeadline } from "@/notify/announcement";
 import { chunkLines } from "@/notify/diff";
 
-import type { Embed } from "@/discord/types";
+import type { Embed, MessagePayload } from "@/discord/types";
+import type { Announcement } from "@/notify/announcement";
 
+export interface Post {
+  summary: MessagePayload;
+  thread?: { messages: Embed[][]; name: string };
+}
+
+const identity = {
+  icon: "https://music.apple.com/assets/favicon/favicon-180.png",
+  username: "Apple Music",
+};
 const blockSize = 3900;
 const maxSectionBlocks = 10;
+const maxLineLength = 300;
 
-export const diffEmbeds = (
+const diffEmbeds = (
   title: string,
   lines: string[],
   color: number,
@@ -32,3 +44,47 @@ ${codeBlock("diff", block)}`,
   }
   return batchEmbeds(embeds);
 };
+
+const summaryEmbed = (announcement: Announcement, link: string): Embed => ({
+  author: { icon_url: identity.icon, ...announcement.author },
+  color: announcement.color,
+  description: [announcement.versions, announcement.note]
+    .filter(Boolean)
+    .join("\n"),
+  fields: announcement.topics
+    .filter((topic) => topic.tier !== "extra")
+    .map((topic) => ({
+      inline: true,
+      name: topic.title,
+      value: `\`${topic.count}\``,
+    })),
+  footer: { text: identity.username },
+  timestamp: new Date().toISOString(),
+  title: announcement.title,
+  url: link,
+});
+
+export const discordPost = (
+  announcement: Announcement,
+  link: string
+): Post => ({
+  summary: {
+    components: [linkButton("View on GitHub", link)],
+    embeds: [summaryEmbed(announcement, link)],
+  },
+  thread: announcement.quiet
+    ? undefined
+    : {
+        messages: byTier(announcement.topics)
+          .filter(isHeadline)
+          .flatMap((topic) =>
+            diffEmbeds(
+              topic.title,
+              topic.lines(maxLineLength),
+              announcement.color,
+              link
+            )
+          ),
+        name: announcement.threadName,
+      },
+});

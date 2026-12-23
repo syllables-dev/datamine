@@ -2,15 +2,13 @@ import { parseSync } from "oxc-parser";
 
 import type { Node } from "oxc-parser";
 
+import { literalString } from "@/datamine/web/programs";
 import { required, ScrapeError } from "@/lib/expect";
 
 const valueOf = (
   node: Node,
   constants: Map<string, Node>
 ): string | undefined => {
-  if (node.type === "Literal" && typeof node.value === "string") {
-    return node.value;
-  }
   if (node.type === "TemplateLiteral" && node.expressions.length === 0) {
     return node.quasis[0]?.value.cooked ?? undefined;
   }
@@ -18,6 +16,7 @@ const valueOf = (
     const bound = constants.get(node.name);
     return bound ? valueOf(bound, constants) : undefined;
   }
+  return literalString(node);
 };
 
 export const extractStrings = (

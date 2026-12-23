@@ -1,11 +1,11 @@
-import { parseSync } from "oxc-parser";
 import { walk } from "oxc-walker";
 
-import type { Node } from "oxc-parser";
+import type { Node, Program } from "oxc-parser";
 
-import { warn } from "@/lib/expect";
+import { warn } from "@/lib/annotations";
 import { sortedRecord, sortedSet } from "@/lib/utils";
 
+import type { Programs } from "@/datamine/web/programs";
 import type { Api, HeaderUsage } from "@/datamine/web/types";
 
 import {
@@ -221,7 +221,7 @@ const onNode = (context: Context, node: Node, parent: Node | null) => {
 };
 
 const enter = (context: Context, node: Node, parent: Node | null) => {
-  if (node.type === "ClassDeclaration" || node.type === "ClassExpression") {
+  if (isClass(node)) {
     context.classes.push(readable(node.id?.name));
   } else if (isFunction(node)) {
     context.scopes.push(
@@ -248,8 +248,7 @@ const leave = (context: Context, node: Node) => {
   }
 };
 
-const scan = (state: State, chunk: string, source: string) => {
-  const { program } = parseSync(chunk, source);
+const scan = (state: State, chunk: string, program: Program) => {
   const context: Context = {
     chunk,
     classes: [],
@@ -272,13 +271,10 @@ const scan = (state: State, chunk: string, source: string) => {
 const byUsage = (a: HeaderUsage, b: HeaderUsage) =>
   JSON.stringify(a).localeCompare(JSON.stringify(b));
 
-export const extractApi = (
-  sources: Map<string, string>,
-  origin: string
-): Api => {
+export const extractApi = (programs: Programs, origin: string): Api => {
   const state = newState();
-  for (const [chunk, source] of sources) {
-    scan(state, chunk, source);
+  for (const [chunk, program] of programs) {
+    scan(state, chunk, program);
   }
   if (state.endpoints.size === 0 || state.requestHeaders.size === 0) {
     warn(

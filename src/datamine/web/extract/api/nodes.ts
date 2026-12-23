@@ -1,4 +1,6 @@
-import type { Node } from "oxc-parser";
+import type { Class, Node } from "oxc-parser";
+
+import { literalString } from "@/datamine/web/programs";
 
 export type Entry = [string, string | null];
 
@@ -10,7 +12,7 @@ const functionTypes = new Set([
 
 export const isFunction = (node: Node) => functionTypes.has(node.type);
 
-export const isClass = (node: Node) =>
+export const isClass = (node: Node): node is Class =>
   node.type === "ClassDeclaration" || node.type === "ClassExpression";
 
 export const readable = (name: string | undefined) =>
@@ -27,22 +29,15 @@ const hole = (node: Node) => {
     return `{${node.property.name}}`;
   }
   if (node.type === "CallExpression" && node.arguments.length === 1) {
-    const [argument] = node.arguments;
-    if (
-      argument?.type === "Literal" &&
-      typeof argument.value === "string" &&
-      holeName.test(argument.value)
-    ) {
-      return `{${argument.value}}`;
+    const name = literalString(node.arguments[0]);
+    if (name !== undefined && holeName.test(name)) {
+      return `{${name}}`;
     }
   }
   return "{}";
 };
 
 export const stringOf = (node: Node | null | undefined): string | undefined => {
-  if (node?.type === "Literal" && typeof node.value === "string") {
-    return node.value;
-  }
   if (node?.type === "TemplateLiteral") {
     return node.quasis
       .map((quasi, index) => {
@@ -62,6 +57,7 @@ export const stringOf = (node: Node | null | undefined): string | undefined => {
     }
     return (left ?? hole(node.left)) + (right ?? hole(node.right));
   }
+  return literalString(node);
 };
 
 export interface Constants {
@@ -132,9 +128,7 @@ export const resolve = (
     const right = resolve(node.right, constants);
     return left === undefined || right === undefined ? undefined : left + right;
   }
-  if (node?.type === "Literal" && typeof node.value === "string") {
-    return node.value;
-  }
+  return literalString(node);
 };
 
 export const keyOf = (node: Node): string | undefined => {

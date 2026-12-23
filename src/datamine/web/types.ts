@@ -1,4 +1,5 @@
-import type { Section } from "@/notify/diff";
+import type { SectionName } from "@/datamine/web/sections";
+import type { Section } from "@/lib/section";
 
 export interface Target {
   color: number;
@@ -71,19 +72,6 @@ export interface Snapshot {
   strings: Record<string, string>;
   tokens: Token[];
 }
-
-export type SectionName =
-  | "chunks"
-  | "code"
-  | "endpoints"
-  | "features"
-  | "headers"
-  | "overrides"
-  | "params"
-  | "sourcemaps"
-  | "strings"
-  | "tokens"
-  | "urls";
 
 export interface Report {
   build: string;

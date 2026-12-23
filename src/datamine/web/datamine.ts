@@ -1,9 +1,10 @@
-import { reportsDir } from "@/config";
-import { locale, targets, webDir } from "@/datamine/web/config";
+import { commitPath } from "@/config";
+import { locale, reportsPath, targets, webDir } from "@/datamine/web/config";
 import { extractApi } from "@/datamine/web/extract/api";
 import { extractFlags } from "@/datamine/web/extract/flags";
 import { extractLiterals } from "@/datamine/web/extract/literals";
 import { extractStrings } from "@/datamine/web/extract/strings";
+import { parsePrograms } from "@/datamine/web/programs";
 import { commitMessage, compare } from "@/datamine/web/report";
 import { crawl } from "@/datamine/web/scrape/crawl";
 import { assignNames } from "@/datamine/web/scrape/names";
@@ -19,6 +20,7 @@ import {
   stableSources,
   writeSnapshot,
 } from "@/datamine/web/snapshot";
+import { fail } from "@/lib/annotations";
 import { required } from "@/lib/expect";
 import { json } from "@/lib/files";
 import { get } from "@/lib/http";
@@ -57,10 +59,11 @@ const datamine = async (target: Target): Promise<Report | undefined> => {
     (name) => readAsset(dir, name)
   );
   const sources = stableSources(files, chunks, translations);
-  const { literals, tokens, version } = extractLiterals(sources, origin);
+  const programs = parsePrograms(sources);
+  const { literals, tokens, version } = extractLiterals(programs, origin);
   const snapshot: Snapshot = {
-    api: extractApi(sources, origin),
-    flags: extractFlags(sources),
+    api: extractApi(programs, origin),
+    flags: extractFlags(programs),
     literals,
     manifest: {
       chunks,
@@ -103,15 +106,16 @@ for (const target of selected) {
     }
   } catch (error) {
     failed += 1;
-    console.log(
-      `::error title=${target.host}::${error instanceof Error ? `${error.name}: ${error.message}` : String(error)}`
+    fail(
+      target.host,
+      error instanceof Error ? `${error.name}: ${error.message}` : String(error)
     );
   }
 }
-await Bun.write(`${reportsDir}/reports.json`, json(reports));
+await Bun.write(reportsPath, json(reports));
 if (reports.length > 0) {
   const message = commitMessage(reports);
-  await Bun.write(`${reportsDir}/commit.txt`, message);
+  await Bun.write(commitPath, message);
   console.log(message);
 }
 if (failed === selected.length) {

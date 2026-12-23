@@ -1,31 +1,17 @@
 import { hashOf } from "@/datamine/web/scrape/assets";
-import { counts, isEmpty } from "@/notify/diff";
+import { webSections } from "@/datamine/web/sections";
+import { counts, isEmpty } from "@/lib/section";
 
 import type {
   Api,
   Flags,
   HeaderUsage,
   Report,
-  SectionName,
   Snapshot,
   Target,
   Token,
 } from "@/datamine/web/types";
-import type { Section } from "@/notify/diff";
-
-export const sectionNames: SectionName[] = [
-  "sourcemaps",
-  "strings",
-  "features",
-  "overrides",
-  "endpoints",
-  "params",
-  "headers",
-  "code",
-  "tokens",
-  "urls",
-  "chunks",
-];
+import type { Section } from "@/lib/section";
 
 const emptyFlags: Flags = { features: {}, overrides: [] };
 
@@ -257,9 +243,9 @@ export const commitMessage = (reports: Report[]) => {
       : [
           `  version: ${report.version.from ?? "none"} -> ${report.version.to ?? "none"}`,
         ]),
-    ...sectionNames
-      .filter((name) => !isEmpty(report.sections[name]))
-      .map((name) => `  ${name}: ${counts(report.sections[name])}`),
+    ...webSections
+      .filter(({ name }) => !isEmpty(report.sections[name]))
+      .map(({ name }) => `  ${name}: ${counts(report.sections[name])}`),
   ]);
   return [`Build ${title}`, ...body].join("\n");
 };

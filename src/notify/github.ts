@@ -1,15 +1,13 @@
-import { warn } from "@/lib/expect";
+import { warn } from "@/lib/annotations";
 import { codeBlock } from "@/lib/markdown";
+import { byTier, isHeadline } from "@/notify/announcement";
+
+import type { Announcement } from "@/notify/announcement";
 
 const commentLimit = 60_000;
 const minimumBlock = 500;
 const blockReserve = 300;
-
-export interface CommentBlock {
-  folded?: boolean;
-  heading: string;
-  lines: string[];
-}
+const maxLineLength = 1000;
 
 const diffBlock = (lines: string[], budget: number) => {
   const shown: string[] = [];
@@ -29,17 +27,18 @@ const diffBlock = (lines: string[], budget: number) => {
 const folded = (summary: string, body: string) =>
   `<details>\n<summary><b>${summary}</b></summary>\n\n${body}\n\n</details>`;
 
-export const commentBody = (header: string[], blocks: CommentBlock[]) => {
-  const parts = [...header];
+export const commentBody = (announcement: Announcement) => {
+  const parts = [`## ${announcement.heading}`, announcement.versions];
   let budget = commentLimit - parts.join("\n\n").length;
-  for (const block of blocks) {
+  for (const topic of byTier(announcement.topics)) {
     if (budget < minimumBlock) {
       break;
     }
-    const body = diffBlock(block.lines, budget - blockReserve);
-    const part = block.folded
-      ? folded(block.heading, body)
-      : `### ${block.heading}\n\n${body}`;
+    const heading = `${topic.title} (${topic.count})`;
+    const body = diffBlock(topic.lines(maxLineLength), budget - blockReserve);
+    const part = isHeadline(topic)
+      ? `### ${heading}\n\n${body}`
+      : folded(heading, body);
     parts.push(part);
     budget -= part.length + 2;
   }

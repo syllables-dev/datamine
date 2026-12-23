@@ -4,10 +4,10 @@
   "type": "module",
   "scripts": {
     "datamine:web": "bun src/datamine/web/datamine.ts",
-    "notify:web": "bun src/datamine/web/notify/index.ts",
+    "notify:web": "bun src/datamine/web/notify.ts",
     "check:native": "bun src/datamine/native/check.ts",
     "datamine:native": "bun src/datamine/native/run.ts",
-    "notify:native": "bun src/datamine/native/notify/index.ts",
+    "notify:native": "bun src/datamine/native/notify.ts",
     "check": "ultracite check",
     "fix": "ultracite fix",
     "tsc": "tsc --noEmit"

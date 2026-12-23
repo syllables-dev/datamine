@@ -22,18 +22,14 @@ export interface ActionRow {
 }
 
 export interface MessagePayload {
-  allowed_mentions?: { parse: string[] };
   components?: ActionRow[];
-  content?: string;
   embeds?: Embed[];
 }
 
 export interface Message {
-  channel_id: string;
   id: string;
 }
 
 export interface Channel {
   id: string;
-  name?: string;
 }

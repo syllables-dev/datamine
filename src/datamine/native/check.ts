@@ -1,13 +1,13 @@
 import { appendFile } from "node:fs/promises";
 
 import { newestBuild } from "@/datamine/native/appledb";
-import { device, nativeDir } from "@/datamine/native/config";
+import { buildPath, device } from "@/datamine/native/config";
 import { compareBuilds } from "@/datamine/native/versions";
 import { readJson } from "@/lib/files";
 
 import type { Build } from "@/datamine/native/types";
 
-const current = await readJson<Build>(`${nativeDir}/build.json`);
+const current = await readJson<Build>(buildPath);
 const newest = await newestBuild(device, current);
 const isNew =
   newest !== undefined &&

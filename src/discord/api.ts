@@ -1,12 +1,13 @@
 import type { Channel, Message, MessagePayload } from "@/discord/types";
 
 const base = "https://discord.com/api/v10";
+const maxWaitSeconds = 60;
 
 class DiscordError extends Error {
   override readonly name = "DiscordError";
 }
 
-export const createClient = (token: string, maxWait = 60) => {
+export const createClient = (token: string) => {
   const request = async <T>(path: string, body?: unknown): Promise<T> => {
     for (;;) {
       const response = await fetch(`${base}${path}`, {
@@ -21,7 +22,7 @@ export const createClient = (token: string, maxWait = 60) => {
         const { retry_after: retryAfter } = (await response.json()) as {
           retry_after: number;
         };
-        if (retryAfter > maxWait) {
+        if (retryAfter > maxWaitSeconds) {
           throw new DiscordError(`rate limited ${path} for ${retryAfter}s`);
         }
         await Bun.sleep(retryAfter * 1000 + 250);

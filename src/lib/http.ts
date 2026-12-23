@@ -1,7 +1,9 @@
 const userAgent =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 
-export const get = async (url: string, attempts = 4): Promise<string> => {
+const attempts = 4;
+
+export const get = async (url: string): Promise<string> => {
   for (let attempt = 1; ; attempt += 1) {
     try {
       const response = await fetch(url, {

@@ -1,22 +1,17 @@
-import { parseSync } from "oxc-parser";
 import { walk } from "oxc-walker";
 
 import type { Node } from "oxc-parser";
 
+import { literalString } from "@/datamine/web/programs";
 import { sortedRecord, sortedSet } from "@/lib/utils";
 
+import type { Programs } from "@/datamine/web/programs";
 import type { Flags } from "@/datamine/web/types";
 
 const overrideKey = /^mk-[a-z0-9-]+$/u;
 
-const keyOf = (node: Node) => {
-  if (node.type === "Identifier") {
-    return node.name;
-  }
-  if (node.type === "Literal" && typeof node.value === "string") {
-    return node.value;
-  }
-};
+const keyOf = (node: Node) =>
+  node.type === "Identifier" ? node.name : literalString(node);
 
 // Minified booleans are `!0` / `!1`.
 const booleanOf = (node: Node) => {
@@ -33,8 +28,7 @@ const booleanOf = (node: Node) => {
   }
 };
 
-// MusicKit's default bag features: `features: { "enhanced-hls": !1, ... }`,
-// an object whose values are all booleans.
+// MusicKit's default bag features: `features: { "enhanced-hls": !1, ... }`.
 const featureDefaults = (node: Node) => {
   if (
     node.type !== "Property" ||
@@ -75,14 +69,11 @@ const overrideOf = (node: Node) => {
   return key !== undefined && overrideKey.test(key) ? key : undefined;
 };
 
-export const extractFlags = (sources: Map<string, string>): Flags => {
+export const extractFlags = (programs: Programs): Flags => {
   const features = new Map<string, boolean>();
   const overrides = new Set<string>();
-  for (const [file, source] of sources) {
-    if (!file.endsWith(".js")) {
-      continue;
-    }
-    walk(parseSync(file, source).program, {
+  for (const program of programs.values()) {
+    walk(program, {
       enter(node) {
         for (const [key, value] of featureDefaults(node) ?? []) {
           features.set(key, value);

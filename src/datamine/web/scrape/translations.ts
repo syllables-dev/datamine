@@ -3,20 +3,17 @@ import { walk } from "oxc-walker";
 
 import type { Node } from "oxc-parser";
 
+import { literalString } from "@/datamine/web/programs";
+
 export const localeKey = /\/locales\/(?<locale>[\w-]+)\/translations\.json$/u;
 const importedFile = /(?<file>[^/]+\.js)$/u;
-
-const stringValue = (node: Node | null | undefined) =>
-  node?.type === "Literal" && typeof node.value === "string"
-    ? node.value
-    : undefined;
 
 const importedChunk = (node: Node) => {
   let file: string | undefined;
   walk(node, {
     enter(child) {
       if (child.type === "ImportExpression") {
-        file ??= stringValue(child.source)?.match(importedFile)?.groups?.file;
+        file ??= literalString(child.source)?.match(importedFile)?.groups?.file;
       }
     },
   });
@@ -30,7 +27,7 @@ export const translationFiles = (entry: string, source: string) => {
       if (node.type !== "Property") {
         return;
       }
-      const locale = stringValue(node.key)?.match(localeKey)?.groups?.locale;
+      const locale = literalString(node.key)?.match(localeKey)?.groups?.locale;
       const file = locale ? importedChunk(node.value) : undefined;
       if (locale && file) {
         files.set(locale, file);

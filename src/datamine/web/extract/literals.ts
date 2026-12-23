@@ -1,8 +1,11 @@
-import { parseSync } from "oxc-parser";
 import { walk } from "oxc-walker";
 
+import type { Program } from "oxc-parser";
+
+import { literalString } from "@/datamine/web/programs";
 import { optional } from "@/lib/expect";
 
+import type { Programs } from "@/datamine/web/programs";
 import type { Literals, Token } from "@/datamine/web/types";
 
 const jwt = /^eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+$/u;
@@ -38,11 +41,12 @@ const decodeToken = (token: string): Token => {
   };
 };
 
-const collect = (source: string, file: string, found: Set<string>) => {
-  walk(parseSync(file, source).program, {
+const collect = (program: Program, found: Set<string>) => {
+  walk(program, {
     enter(node) {
-      if (node.type === "Literal" && typeof node.value === "string") {
-        found.add(node.value);
+      const text = literalString(node);
+      if (text !== undefined) {
+        found.add(text);
       } else if (node.type === "TemplateElement" && node.value.cooked) {
         found.add(node.value.cooked);
       }
@@ -54,14 +58,12 @@ const isCodeString = (text: string) =>
   text.trim().length >= 3 && text.length <= 300 && !jwt.test(text);
 
 export const extractLiterals = (
-  sources: Map<string, string>,
+  programs: Programs,
   origin: string
 ): Literals => {
   const found = new Set<string>();
-  for (const [file, source] of sources) {
-    if (file.endsWith(".js")) {
-      collect(source, file, found);
-    }
+  for (const program of programs.values()) {
+    collect(program, found);
   }
   const all = [...found];
   return {

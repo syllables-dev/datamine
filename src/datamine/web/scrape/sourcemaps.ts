@@ -1,4 +1,4 @@
-import { warn } from "@/lib/expect";
+import { notice, warn } from "@/lib/annotations";
 import { probe } from "@/lib/http";
 
 import type { SourceMap } from "@/datamine/web/types";
@@ -95,8 +95,9 @@ export const findSourceMaps = async (
       const located = await locate(`${origin}/assets/${file}`, reference);
       if (!located) {
         if (reference) {
-          console.log(
-            `::notice title=source map reference::${file} references ${reference} but no map is served`
+          notice(
+            "source map reference",
+            `${file} references ${reference} but no map is served`
           );
         }
         return;
