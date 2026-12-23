@@ -1,29 +1,19 @@
-import os
 import re
 
-from extract.binary.image import Image
-from extract.binary.memory import SharedCache
 from extract.strings.inventory import inventory
 
-api_marker = re.compile(r"amp-api|/v1/(catalog|me|social|editorial|storefronts|recommendations)|^v1/|^(include|extend|fields|ids|limit|omit|relate|views|art|filter|sparseLimit|overrideLimit|associate|displayFilter)\[|^format\[resources\]$")
-strong_api_marker = re.compile(r"amp-api|/v1/(catalog|me|editorial|social|storefronts)|^(include|extend|fields|ids|limit|omit|relate|views|art|filter|associate|sparseLimit|overrideLimit|displayFilter)\[[a-z]")
+api_parameters = "include|extend|fields|ids|limit|omit|relate|views|art|filter|sparseLimit|overrideLimit|associate|displayFilter"
+api_marker = re.compile(rf"amp-api|/v1/(catalog|me|social|editorial|storefronts|recommendations)|^v1/|^({api_parameters})\[|^format\[resources\]$")
+strong_api_marker = re.compile(rf"amp-api|/v1/(catalog|me|editorial|social|storefronts)|^({api_parameters})\[[a-z]")
 
 
 def markers_in(memory, image):
     return sorted(text for text in inventory(memory, image) if api_marker.search(text))
 
 
-def scan_images(cache_dir, images):
-    memory = SharedCache(cache_dir)
-    found = []
-    for path, header in images:
-        try:
-            hits = markers_in(memory, Image(memory, header, os.path.basename(path)))
-            if hits:
-                found.append({"path": path, "markers": hits})
-        except Exception as error:
-            found.append({"path": path, "error": repr(error)[:120]})
-    return found
+def image_markers(memory, image):
+    hits = markers_in(memory, image)
+    return {"markers": hits} if hits else None
 
 
 def has_strong_marker(row):

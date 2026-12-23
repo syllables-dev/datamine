@@ -2,7 +2,6 @@ import re
 
 from extract.trace.urlmodel import parse_url
 
-endpoint_constructor = re.compile(r"0A3APIV8EndpointV(07catalogD0|09editorialD0|04userD0|07libraryD0|012intelligenceD0|24recommendationCandidates|19relativeURLLocation|8applying)")
 endpoint_prefixes = {
     "07catalogD0": ("/v1/catalog/{storefront}/", True),
     "09editorialD0": ("/v1/editorial/{storefront}/", True),
@@ -11,8 +10,9 @@ endpoint_prefixes = {
     "012intelligenceD0": ("/v1/intelligence/", False),
     "24recommendationCandidates": ("/v1/me/recommendation-candidates/", False),
 }
-data_request_initialiser = re.compile(r"0A11DataRequestV(8musicAPI6method4body15timeoutInterval|10urlRequest)")
+endpoint_constructor = re.compile(rf"0A3APIV8EndpointV({'|'.join(endpoint_prefixes)}|19relativeURLLocation|8applying)")
 music_api_initialiser = re.compile(r"0A11DataRequestV8musicAPI6method4body15timeoutInterval")
+data_request_initialiser = re.compile(rf"{music_api_initialiser.pattern}|0A11DataRequestV10urlRequest")
 data_request_methods = {0: "GET", 1: "POST"}
 resilient_type_metadata = re.compile(r"^_\$s(10Foundation(12URLQueryItem|13URLComponents|3URL|10URLRequest)|8MusicKit0A3APIV8Endpoint|8MusicKit0A11DataRequest)VMa$")
 copied_endpoint_fields = ("scheme", "host", "path", "method", "headers", "body", "inferred")
@@ -24,18 +24,17 @@ value_witness_operations = {0: "copy", 8: "destroy", 16: "copy", 24: "copy", 32:
 
 
 def data_request_call(tracer, emulator, name):
-    match = data_request_initialiser.search(name)
-    if not match:
+    if not data_request_initialiser.search(name):
         return False
     objects = tracer.objects
     source = objects.resolve(emulator, emulator.reg(0))
-    method = None if match.group(1).startswith("8musicAPI") else (objects[source]["method"] if source in objects else None)
+    method = None if music_api_initialiser.search(name) else (objects[source]["method"] if source in objects else None)
     if source in objects:
         handle = objects.derive("request", source, method=method or "GET")
     else:
         handle = objects.create("request", method=method or "GET", path="{x}", implicit=True)
     if method:
-        tracer.method_events.append((tracer.current_site, method))
+        tracer.note_method(method)
         objects[handle]["methodFromEnum"] = True
     tracer.return_object(emulator, handle)
     return True
@@ -51,7 +50,7 @@ def applying_call(tracer, emulator, name):
     added = objects.pairs(added_handles)
     base = objects.snapshot(source) if source in objects else default_endpoint
     copied = {key: value for key, value in base.items() if key in copied_endpoint_fields}
-    handle = objects.create("components", **copied, query=list(base.get("query", [])) + added, endpoint="applying")
+    handle = objects.create("components", **copied, query=list(base.get("query", [])) + added)
     if source in objects:
         objects[source]["consumed"] = True
     tracer.return_object(emulator, handle)
@@ -60,7 +59,7 @@ def applying_call(tracer, emulator, name):
 
 def relative_location_call(tracer, emulator):
     parsed = parse_url(tracer.values.text(emulator, 0))
-    handle = tracer.objects.create("components", scheme="https", host=parsed.get("host") or "{defaultHost}", path=parsed.get("path") or "{x}", query=parsed.get("query") or [], endpoint="relativeURLLocation")
+    handle = tracer.objects.create("components", scheme="https", host=parsed.get("host") or "{defaultHost}", path=parsed.get("path") or "{x}", query=parsed.get("query") or [])
     tracer.return_object(emulator, handle)
     return True
 
@@ -84,7 +83,7 @@ def endpoint_call(tracer, emulator, name):
             prefix = prefix.replace("{storefront}", storefront)
     else:
         suffix, items = text(emulator, 0), emulator.reg(2)
-    handle = tracer.objects.create("components", scheme="https", host="{defaultHost}", path=prefix + (suffix if suffix is not None else "{x}"), endpoint=kind)
+    handle = tracer.objects.create("components", scheme="https", host="{defaultHost}", path=prefix + (suffix if suffix is not None else "{x}"))
     tracer.objects.attach_items(emulator, handle, items)
     tracer.return_object(emulator, handle)
     return True

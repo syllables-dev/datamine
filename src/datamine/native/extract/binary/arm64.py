@@ -1,3 +1,5 @@
+import re
+
 from capstone import CS_ARCH_ARM64, CS_MODE_ARM, Cs
 
 disassembler = Cs(CS_ARCH_ARM64, CS_MODE_ARM)
@@ -10,6 +12,7 @@ indirect_branches = {"br", "braa", "brab", "braaz", "brabz"}
 returns = {"ret", "retaa", "retab", "eret"}
 selects = {"csel", "csinc", "csinv", "csneg"}
 callee_saved_registers = (19, 20, 22, 23, 24, 25, 26, 27, 28)
+memory_operand = re.compile(r"\[(x\d+)(?:, #(-?0x[0-9a-f]+|-?\d+))?\](!?)$")
 
 
 def disassemble(code, base):
@@ -30,6 +33,35 @@ def disassemble_one(code, address):
 
 def operands(instruction):
     return [operand.strip() for operand in instruction.op_str.split(",")]
+
+
+def memory_address(instruction, writeback=False):
+    match = memory_operand.search(instruction.op_str)
+    if not match or match.group(3) and not writeback:
+        return None
+    return match.group(1), int(match.group(2) or "0", 0)
+
+
+def page_references(instructions):
+    pages = {}
+    for instruction in instructions:
+        parts = operands(instruction)
+        if instruction.mnemonic == "adrp":
+            pages[parts[0]] = int(parts[1][1:], 0)
+        elif instruction.mnemonic == "adr":
+            yield instruction, int(parts[1][1:], 0)
+        elif instruction.mnemonic == "add" and len(parts) == 3 and parts[1] in pages and parts[2].startswith("#"):
+            yield instruction, pages[parts[1]] + int(parts[2][1:], 0)
+        elif instruction.mnemonic == "ldr" and (location := memory_address(instruction)) and location[0] in pages:
+            yield instruction, pages[location[0]] + location[1]
+
+
+def taken_addresses(instructions):
+    return ((instruction, address) for instruction, address in page_references(instructions) if instruction.mnemonic != "ldr")
+
+
+def loaded_addresses(instructions):
+    return ((instruction, address) for instruction, address in page_references(instructions) if instruction.mnemonic == "ldr")
 
 
 def base_mnemonic(instruction):
@@ -71,6 +103,10 @@ def is_add_immediate(word):
     return word & 0xFF800000 == 0x91000000
 
 
+def is_load_immediate(word):
+    return word & 0xFFC00000 == 0xF9400000
+
+
 def branch_destination(word, address):
     return address + sign_extend(word & 0x3FFFFFF, 26) * 4
 
@@ -85,6 +121,14 @@ def adrp_page(word, address):
 
 def add_immediate(word):
     return (word >> 10) & 0xFFF
+
+
+def load_offset(word):
+    return ((word >> 10) & 0xFFF) * 8
+
+
+def added_page_address(adrp, add, address):
+    return adrp_page(adrp, address) + add_immediate(add)
 
 
 def destination_register(word):

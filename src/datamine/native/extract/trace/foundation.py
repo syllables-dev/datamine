@@ -2,6 +2,7 @@ import re
 
 from extract.trace.urlmodel import parse_url, query_string, render
 
+foundation_marker = re.compile(r"13URLComponentsV|12URLQueryItemV|10Foundation3URLV6string|10Foundation3URLV22appendingPathComponent|10Foundation3URLV9appending|10Foundation10URLRequestV|^objc:(URLWithString:|componentsWithString:|componentsWithURL|queryItemWithName:value:|requestWithURL|setPath:|setQueryItems:|setHTTPMethod:|URLByAppendingPathComponent:)")
 components_setter_fields = {
     "scheme": "scheme",
     "host": "host",
@@ -114,7 +115,7 @@ def url_request_call(tracer, emulator, name):
     handle = objects.implicit_self(emulator, "request")
     if "10httpMethod" in name and name.endswith("vs"):
         objects[handle]["method"] = text(emulator)
-        tracer.method_events.append((tracer.current_site, objects[handle]["method"]))
+        tracer.note_method(objects[handle]["method"])
         return True
     if "8setValue_18forHTTPHeaderField" in name or "8addValue_18forHTTPHeaderField" in name:
         objects[handle]["headers"][text(emulator, 2) or "{?}"] = text(emulator, 0)
@@ -199,7 +200,7 @@ def objc_call(tracer, emulator, name):
     if receiver and objects[receiver]["kind"] == "request":
         if selector == "setHTTPMethod:":
             objects[receiver]["method"] = argument(2)
-            tracer.method_events.append((tracer.current_site, objects[receiver]["method"]))
+            tracer.note_method(objects[receiver]["method"])
             return True
         if selector in ("setValue:forHTTPHeaderField:", "addValue:forHTTPHeaderField:"):
             objects[receiver]["headers"][argument(3) or "{?}"] = argument(2)

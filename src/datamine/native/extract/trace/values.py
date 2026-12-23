@@ -1,7 +1,7 @@
 import re
 import struct
 
-from extract.binary.swiftstring import long_string_location, read_long_string, small_string_tags
+from extract.binary.swiftstring import long_string_location, read_long_string, small_string, small_string_tags
 
 virtual_low_tag = 0x7A7A_0000_0000_0000
 virtual_high_tag = 0x7B7B_0000_0000_0000
@@ -41,10 +41,8 @@ class Values:
         return self.placeholders.describe(low)
 
     def decode_small(self, low, high, verified):
-        count = (high >> 56) & 0xF
-        raw = low.to_bytes(8, "little") + (high & 0x00FF_FFFF_FFFF_FFFF).to_bytes(8, "little")
-        text = raw[:count].decode("latin1")
-        if any(raw[count:15]) or count == 0 or not all(32 <= ord(character) < 127 for character in text):
+        text = small_string(low, high)
+        if text is None:
             return self.placeholders.describe(low)
         verified.append(True)
         return text
@@ -69,7 +67,7 @@ class Values:
             return self.objects[pointer]
         if not pointer or pointer >> 48:
             return self.placeholders.describe(pointer)
-        data = emulator.read_bytes(pointer, 32)
+        data = emulator.read(pointer, 32)
         if data is None:
             return self.placeholders.describe(pointer)
         _, flags, text_pointer, length = struct.unpack("<QQQQ", data)

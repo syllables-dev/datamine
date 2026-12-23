@@ -5,6 +5,9 @@ anonymous_kind = 2
 module_kind = 0
 enum_kind = 18
 getter_requirement = 3
+coding_key_protocol = ("Swift.CodingKey", "_$ss9CodingKeyMp")
+raw_representable_protocol = ("RawRepresentable", "_$sSYMp")
+feature_flag_protocol = ("FeatureFlags.FeatureFlagsKey", "_$s12FeatureFlags0aB3KeyMp")
 
 
 class SwiftMetadata:
@@ -102,6 +105,13 @@ class SwiftMetadata:
             record = self.conformance(descriptor)
             if record:
                 yield record
+
+    def conformances_to(self, protocol):
+        readable, mangled = protocol
+        for conformance in self.conformances():
+            name = str(conformance["protocol_name"])
+            if name.endswith(readable) or name == mangled:
+                yield conformance
 
     def conformance(self, descriptor):
         data = self.memory.read(descriptor, 16)

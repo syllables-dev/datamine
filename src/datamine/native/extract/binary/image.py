@@ -1,6 +1,7 @@
 import bisect
 import struct
 
+from extract.binary.arm64 import branch_destination, is_bl, words
 from extract.binary.memory import MachOFile, segment_command
 
 function_starts_command = 0x26
@@ -77,9 +78,19 @@ class Image:
     def code(self):
         return self.memory.read(self.text[0], self.text[1]) or b""
 
+    def addressed_words(self):
+        return ((self.text[0] + index * 4, word) for index, word in enumerate(words(self.code())))
+
+    def calls(self):
+        return ((address, branch_destination(word, address)) for address, word in self.addressed_words() if is_bl(word) and self.function_at(address))
+
     def function_bounds(self, address):
         index = bisect.bisect_right(self.functions, address) - 1
         if index < 0:
             return None
         end = self.functions[index + 1] if index + 1 < len(self.functions) else self.text_end
         return self.functions[index], end
+
+    def function_at(self, address):
+        index = bisect.bisect_right(self.functions, address) - 1
+        return self.functions[index] if index >= 0 else None

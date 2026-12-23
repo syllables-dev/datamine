@@ -1,9 +1,8 @@
-import bisect
 import re
 import struct
 from collections import defaultdict
 
-from extract.binary.arm64 import add_immediate, adr_offset, branch_destination, is_add_x0_x0, is_adrp_to, is_b, is_bl, words
+from extract.binary.arm64 import added_page_address, branch_destination, is_add_x0_x0, is_adrp_to, is_b, is_bl, words
 from extract.binary.demangle import demangle
 from extract.trace.linking import reference_graph
 
@@ -29,18 +28,13 @@ def keypath_descriptors(memory, pattern):
     return found
 
 
-def owner_of(functions, address):
-    return functions[bisect.bisect_right(functions, address) - 1]
-
-
 def calls_by_function(target):
     image, symbols = target.image, target.symbols
-    start = image.text[0]
     named, resolved = defaultdict(set), {}
-    for index, word in enumerate(words(image.code())):
-        if not (is_bl(word) or is_b(word)):
+    for address, word in image.addressed_words():
+        owner = image.function_at(address) if is_bl(word) or is_b(word) else None
+        if owner is None:
             continue
-        address = start + index * 4
         callee = branch_destination(word, address)
         if image.in_text(callee) and callee in symbols.names:
             name = symbols.names[callee]
@@ -49,7 +43,7 @@ def calls_by_function(target):
                 resolved[callee] = symbols.name(callee)
             name = resolved[callee]
         if name and "MusicKit" in name:
-            named[owner_of(image.functions, address)].add(name.lstrip("_") if name.startswith("_$") else name)
+            named[owner].add(name.lstrip("_") if name.startswith("_$") else name)
     keypath_getters = {callee for callee, name in resolved.items() if name and name.lstrip("_") == "swift_getKeyPath"}
     return named, keypath_getters
 
@@ -65,8 +59,8 @@ def keypaths_by_function(target, keypath_getters):
         for back in range(index - 1, max(index - keypath_lookback, 0), -1):
             first, second = instructions[back - 1], instructions[back]
             if is_adrp_to(first, 0) and is_add_x0_x0(second):
-                pattern = ((start + (back - 1) * 4) & ~0xFFF) + (adr_offset(first) << 12) + add_immediate(second)
-                found[owner_of(image.functions, start + index * 4)].update(keypath_descriptors(target.memory, pattern))
+                pattern = added_page_address(first, second, start + (back - 1) * 4)
+                found[image.function_at(start + index * 4)].update(keypath_descriptors(target.memory, pattern))
                 break
     return found
 

@@ -4,18 +4,18 @@ import os
 
 from extract.catalog.regress import compare
 from extract.catalog.snapshot import read_snapshot
-from extract.files import read_json, symbols_path, write_json
+from extract.files import Workspace, write_json
 from extract.pipeline import Pipeline, symbol_images
 
 
-def all_strings(out_dir):
-    return {text for strings in read_json(os.path.join(out_dir, "inventory.json")).values() for text in strings}
+def all_strings(workspace):
+    return {text for strings in workspace.read("inventory").values() for text in strings}
 
 
-def symbol_texts(out_dir):
+def symbol_texts(workspace):
     texts = {}
     for image in symbol_images:
-        path = symbols_path(out_dir, image)
+        path = workspace.symbols(image)
         if os.path.exists(path):
             with open(path, errors="replace") as handle:
                 texts[image] = handle.read()
@@ -27,7 +27,8 @@ def run(arguments):
 
 
 def regress(arguments):
-    report = compare(read_snapshot(arguments.previous), read_snapshot(os.path.join(arguments.out, "snapshot")), all_strings(arguments.out), symbol_texts(arguments.out))
+    workspace = Workspace(arguments.out)
+    report = compare(read_snapshot(arguments.previous), read_snapshot(workspace.snapshot), all_strings(workspace), symbol_texts(workspace))
     write_json(arguments.report, report)
     print(json.dumps({key: len(value) for key, value in report.items()}))
 

@@ -3,14 +3,16 @@ import re
 import sys
 from collections import defaultdict
 
-from extract.binary.arm64 import base_mnemonic, call_mnemonics, callee_saved_registers, disassemble, disassemble_one, indirect_call_mnemonics, returns
-from extract.trace.foundation import objc_call, swift_call
+from extract.binary.arm64 import base_mnemonic, call_mnemonics, callee_saved_registers, conditional_branches, disassemble_one, indirect_branches, indirect_call_mnemonics, operands, register_index, returns, taken_addresses
+from extract.binary.machine import strip_signature
+from extract.trace import methodsource
+from extract.trace.foundation import foundation_marker, objc_call, swift_call
 from extract.trace.graph import branch_target, is_unconditional_branch, paths_to
-from extract.trace.musickit import ResilientTypes, endpoint_call, endpoint_constructor, resilient_type_metadata
+from extract.trace.musickit import ResilientTypes, data_request_initialiser, endpoint_call, endpoint_constructor, resilient_type_metadata
 from extract.trace.urlmodel import UrlObjects, copy_value
 from extract.trace.walker import Walker
 
-request_markers = re.compile(r"0A11DataRequestV(8musicAPI6method4body15timeoutInterval|10urlRequest)|0A3APIV8EndpointV(07catalogD0|09editorialD0|04userD0|07libraryD0|012intelligenceD0|24recommendationCandidates|19relativeURLLocation|8applying)|13URLComponentsV|12URLQueryItemV|10Foundation3URLV6string|10Foundation3URLV22appendingPathComponent|10Foundation3URLV9appending|10Foundation10URLRequestV|^objc:(URLWithString:|componentsWithString:|componentsWithURL|queryItemWithName:value:|requestWithURL|setPath:|setQueryItems:|setHTTPMethod:|URLByAppendingPathComponent:)")
+request_marker = re.compile("|".join(pattern.pattern for pattern in (data_request_initialiser, endpoint_constructor, foundation_marker)))
 request_kinds = ("components", "url", "request")
 function_budget = 30000
 walk_steps = 6000
@@ -36,18 +38,7 @@ def exit_blocks(blocks):
 
 
 def handoff_block(blocks, following):
-    for leader, body in blocks.items():
-        pages = {}
-        for instruction in body:
-            parts = [part.strip() for part in instruction.op_str.split(",")]
-            if instruction.mnemonic == "adrp":
-                pages[parts[0]] = int(parts[1][1:], 0)
-            elif instruction.mnemonic == "add" and len(parts) == 3 and parts[1] in pages and parts[2].startswith("#"):
-                if pages[parts[1]] + int(parts[2][1:], 0) == following:
-                    return leader
-            elif instruction.mnemonic == "adr" and int(parts[1][1:], 0) == following:
-                return leader
-    return None
+    return next((leader for leader, body in blocks.items() if any(address == following for _, address in taken_addresses(body))), None)
 
 
 class RequestTracer(Walker):
@@ -75,21 +66,25 @@ class RequestTracer(Walker):
         return True
 
     def note_site(self, address):
-        if self.graphs.contains(address):
+        if self.image.in_text(address):
             self.current_site = address
 
+    def note_method(self, method):
+        self.method_events.append((self.current_site, method))
+
+    def in_cross_region(self, address):
+        return any(start <= address < end for start, end in self.cross_regions)
+
     def in_code(self, address):
-        return self.graphs.contains(address) or any(start <= address < end for start, end in self.cross_regions)
+        return self.image.in_text(address) or self.in_cross_region(address)
 
     def cross_target(self, address):
-        if self.graphs.contains(address):
+        if self.image.in_text(address):
             return None
         resolved = self.symbols.target(address)
-        if isinstance(resolved, int) and any(start <= resolved < end for start, end in self.cross_regions):
+        if isinstance(resolved, int) and self.in_cross_region(resolved):
             return resolved
-        if any(start <= address < end for start, end in self.cross_regions):
-            return address
-        return None
+        return address if self.in_cross_region(address) else None
 
     def instruction_at(self, address):
         if address not in self.decoded:
@@ -125,10 +120,7 @@ class RequestTracer(Walker):
         return self.walk(emulator, crossed, function, depth + 1)
 
     def call_indirect(self, emulator, instruction):
-        register = instruction.op_str.split(",")[0].strip()
-        if not register.startswith("x"):
-            return False
-        target = emulator.reg(int(register[1:]))
+        target = emulator.reg(register_index(operands(instruction)[0]))
         if self.resilient.is_value_witness(target) and self.resilient.call_value_witness(emulator, target):
             return True
         signed_witness_call = instruction.mnemonic == "blraa" and instruction.op_str.endswith("x17") and self.discriminator is not None
@@ -193,7 +185,7 @@ class RequestTracer(Walker):
 
     def materialize(self, emulator, summary):
         if summary["kind"] == "items":
-            return self.item_buffer(emulator, self.objects.item_handles(summary["items"], origin="summary-item"))
+            return self.item_buffer(emulator, self.objects.item_handles(summary["items"]))
         variant = summary["variants"][self.variant % len(summary["variants"])]
         return self.objects.create(variant["kind"], **{key: copy_value(value) for key, value in variant.items() if key != "kind"})
 
@@ -211,43 +203,32 @@ class RequestTracer(Walker):
             if self.budget <= 0:
                 return True
             instruction = self.instruction_at(pc)
-            if instruction is None or instruction.mnemonic in ("ret", "retab", "retaa"):
+            if instruction is None or instruction.mnemonic in returns:
                 return True
             base = base_mnemonic(instruction)
-            if base in ("b", "cbz", "cbnz", "tbz", "tbnz"):
+            if base == "b" or base in conditional_branches:
                 destination = instruction.operands[-1].imm if instruction.operands else None
                 if instruction.mnemonic == "b" and destination is not None and not self.in_code(destination):
                     crossed = self.cross_target(destination)
                     if crossed is not None and depth < cross_depth:
                         self.walk(emulator, crossed, function, depth + 1)
                     return True
-                pc = self.execute_branch(emulator, pc)
+                pc = emulator.execute_to_next(pc)
                 continue
-            if base in ("br", "braa", "brab", "braaz", "brabz"):
-                register = instruction.op_str.split(",")[0].strip()
-                value = emulator.reg(int(register[1:])) if register.startswith("x") and register[1:].isdigit() else 0
-                value = value & 0xFF_FFFF_FFFF if value >> 48 else value
-                if self.in_code(value):
-                    pc = value
-                    continue
-                return True
-            self.step(emulator, instruction, function, -1, depth)
+            if base in indirect_branches:
+                pc = strip_signature(emulator.reg(register_index(operands(instruction)[0])))
+                if not self.in_code(pc):
+                    return True
+                continue
+            self.step(emulator, instruction, function, None, depth)
             pc += 4
         return True
-
-    @staticmethod
-    def execute_branch(emulator, pc):
-        try:
-            emulator.uc.emu_start(pc, 0xFFFF_FFFF_FFFF_FFFF, count=1)
-            return emulator.pc()
-        except Exception:
-            return pc + 4
 
     def find_address_takers(self):
         takers = defaultdict(set)
         starts = set(self.image.functions)
         pending = {}
-        for instruction in disassemble(self.graphs.code, self.image.text[0]):
+        for instruction in self.graphs.instructions(self.image.text[0], self.image.text_end):
             mnemonic = instruction.mnemonic
             if mnemonic == "adrp":
                 pending[instruction.operands[0].reg] = instruction.operands[1].imm
@@ -261,9 +242,9 @@ class RequestTracer(Walker):
     def note_taker(self, takers, starts, taken, address):
         if taken not in starts:
             return
-        owner = self.image.function_bounds(address)
-        if owner and owner[0] != taken:
-            takers[taken].add(owner[0])
+        owner = self.image.function_at(address)
+        if owner and owner != taken:
+            takers[taken].add(owner)
 
     def async_chain(self, function):
         chain, current, seen = [], function, {function}
@@ -299,7 +280,7 @@ class RequestTracer(Walker):
             trails = paths_to(blocks, successors, partial, goal, limit=1)
             if trails:
                 emulator.set_reg(22, context_pointer)
-                self.run_blocks(emulator, blocks, trails[0], partial, -1)
+                self.run_blocks(emulator, blocks, trails[0], partial)
                 return
 
     def is_interesting_call(self, callee):
@@ -307,8 +288,8 @@ class RequestTracer(Walker):
             return True
         if self.image.in_text(callee):
             return False
-        name = self.callee_name(callee)
-        return bool(request_markers.search(name)) or "objc:" in name
+        name = self.symbols.name(callee)
+        return bool(request_marker.search(name)) or "objc:" in name
 
     def candidate_trails(self, function):
         _, blocks, successors, _ = self.graphs.graph(function)
@@ -336,7 +317,7 @@ class RequestTracer(Walker):
         for caller, site in chain_prefix:
             blocks, trails = self.graphs.paths_to_site(caller, site, limit=1)
             if trails:
-                self.run_blocks(emulator, blocks, trails[0], caller, -1, stop_at=site)
+                self.run_blocks(emulator, blocks, trails[0], caller, stop_at=site)
 
     def returned_value(self, emulator, indirect):
         for candidate in (emulator.reg(0), emulator.read64(indirect)):
@@ -364,7 +345,7 @@ class RequestTracer(Walker):
                 self.run_partial(emulator, partial, context_pointer, following)
             emulator.set_reg(22, context_pointer)
             self.run_caller_prefix(emulator, chain_prefix)
-            self.run_blocks(emulator, blocks, trail, function, -1)
+            self.run_blocks(emulator, blocks, trail, function)
             value = self.returned_value(emulator, indirect)
             escaped = self.collect_escaped(emulator, arguments, inout)
             if value and value[0] == "items":
@@ -446,20 +427,15 @@ class RequestTracer(Walker):
 
     def call_graph(self):
         callers, call_sites, roots = defaultdict(set), defaultdict(list), set()
-        for instruction in disassemble(self.graphs.code, self.image.text[0]):
-            if instruction.mnemonic != "bl":
-                continue
-            callee = instruction.operands[0].imm
-            owner = self.image.function_bounds(instruction.address)
-            if owner is None:
-                continue
+        for address, callee in self.image.calls():
+            owner = self.image.function_at(address)
             if self.image.in_text(callee):
-                callers[callee].add(owner[0])
-                call_sites[callee].append((owner[0], instruction.address))
+                callers[callee].add(owner)
+                call_sites[callee].append((owner, address))
                 if endpoint_constructor.search(self.symbols.get(callee)):
-                    roots.add(owner[0])
-            elif request_markers.search(self.callee_name(callee)):
-                roots.add(owner[0])
+                    roots.add(owner)
+            elif request_marker.search(self.symbols.name(callee)):
+                roots.add(owner)
         return callers, call_sites, roots
 
     def trace_function(self, function, call_sites):
@@ -511,29 +487,29 @@ class RequestTracer(Walker):
     def assign_methods(self, requests, callers):
         by_function = defaultdict(set)
         for site, value in self.method_events:
-            owner = self.image.function_bounds(site) if site else None
+            owner = self.image.function_at(site)
             if owner and value and "{" not in value:
-                by_function[owner[0]].add(value.upper())
+                by_function[owner].add(value.upper())
         callees = defaultdict(set)
         for callee, sources in callers.items():
             for source in sources:
                 callees[source].add(callee)
         for record in requests:
             if record.get("methodFromEnum"):
-                record["methodSource"] = "MusicDataRequest.Method"
+                record["methodSource"] = methodsource.from_enum
                 continue
             if record["method"] and "{" not in record["method"]:
-                record["methodSource"] = "set on request"
+                record["methodSource"] = methodsource.on_request
                 continue
             function = int(record["function"], 16)
             own = set().union(*(by_function.get(member, set()) for member in self.async_family(function)))
             near = set().union(*(by_function.get(neighbour, set()) for neighbour in callers.get(function, set()) | callees.get(function, set())))
             if len(own) == 1:
-                record["method"], record["methodSource"] = next(iter(own)), "set in same (async) function"
+                record["method"], record["methodSource"] = next(iter(own)), methodsource.same_function
             elif not own and len(near) == 1:
-                record["method"], record["methodSource"] = next(iter(near)), "set in direct caller or callee"
+                record["method"], record["methodSource"] = next(iter(near)), methodsource.near
             else:
-                record["method"], record["methodSource"] = "GET", "Foundation default"
+                record["method"], record["methodSource"] = "GET", methodsource.default
                 possible = sorted((own or near) - {"GET"})
                 if possible:
                     record["possibleMethods"] = possible

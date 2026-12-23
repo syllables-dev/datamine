@@ -1,18 +1,12 @@
 import re
 from collections import defaultdict
 
+from extract.trace.methodsource import strength
+
 placeholder = re.compile(r"\{[^{}]*\}")
 repeated_placeholder = re.compile(r"(\{x\})+")
 choice = re.compile(r"\{oneOf:([^{}]*)\}")
 non_route_placeholder = re.compile(r"\{(?!storefront\}|defaultHost\})[^}]*\}")
-method_strength = {
-    "Foundation default": 0,
-    "set in direct caller or callee": 1,
-    "set in same (async) function": 2,
-    "set in same function": 2,
-    "set on request": 3,
-    "MusicDataRequest.Method": 4,
-}
 
 
 def readable(value):
@@ -62,26 +56,27 @@ def expand_choices(record):
 
 def shape(record):
     path = non_route_placeholder.sub("{x}", record["path"] or "")
-    return (record["method"] or "", "", record["host"] or "", path, ())
+    return record["method"] or "", record["host"] or "", path
 
 
 def parameter_names(record):
     return tuple(sorted({pair[0] for pair in record["query"]}))
 
 
-def new_entry(record, key):
+def new_entry(record, method, host, path):
     return {
         "methodSource": record.get("methodSource"),
         "possibleMethods": record.get("possibleMethods", []),
         "category": record["category"],
-        "method": key[0] or None,
-        "scheme": key[1] or None,
-        "host": key[2] or None,
-        "path": key[3],
+        "method": method or None,
+        "scheme": None,
+        "host": host or None,
+        "path": path,
         "params": defaultdict(set),
         "headers": defaultdict(set),
         "body": False,
         "sources": set(),
+        "inferredParams": False,
     }
 
 
@@ -92,26 +87,22 @@ def merge(requests):
     grouped = {}
     for record in requests:
         key = shape(record)
-        entry = grouped.setdefault(key, new_entry(record, key))
+        entry = grouped.setdefault(key, new_entry(record, *key))
         if record["category"] == "api":
             entry["category"] = "api"
-        if method_strength.get(record.get("methodSource"), 0) > method_strength.get(entry["methodSource"], 0):
+        if strength(record.get("methodSource")) > strength(entry["methodSource"]):
             entry["methodSource"] = record["methodSource"]
             entry["possibleMethods"] = record.get("possibleMethods", [])
-        entry["variants"] = entry.get("variants", 0) + 1
         for name, value, _ in record["query"]:
             entry["params"][name].add(value if value is not None else "{none}")
-            entry.setdefault("paramCounts", defaultdict(int))[name] += 1
         for name, value in record["headers"].items():
             entry["headers"][name].add(value if value is not None else "{?}")
         entry["body"] = entry["body"] or record["body"]
-        entry["inferredParams"] = entry.get("inferredParams", False) or record.get("inferredParams", False)
+        entry["inferredParams"] = entry["inferredParams"] or record.get("inferredParams", False)
         entry["sources"].add(f"{record['image']}:{record['function']}")
     merged = []
     for entry in grouped.values():
         entry["params"] = {name: sorted(values) for name, values in sorted(entry["params"].items())}
-        counts = entry.pop("paramCounts", {})
-        entry["paramSeen"] = {name: f"{counts.get(name, 0)}/{entry['variants']}" for name in entry["params"]}
         entry["headers"] = {name: sorted(values) for name, values in sorted(entry["headers"].items())}
         entry["sources"] = sorted(entry["sources"])
         merged.append(entry)

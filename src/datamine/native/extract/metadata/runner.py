@@ -1,97 +1,35 @@
 import re
-import struct
 
 from capstone.arm64 import ARM64_OP_IMM
-from unicorn import UC_ARCH_ARM64, UC_HOOK_MEM_FETCH_UNMAPPED, UC_HOOK_MEM_READ_UNMAPPED, UC_HOOK_MEM_WRITE_UNMAPPED, UC_MODE_ARM, UC_PROT_ALL, Uc, UcError
-from unicorn.arm64_const import UC_ARM64_REG_LR, UC_ARM64_REG_PC, UC_ARM64_REG_SP, UC_ARM64_REG_X0, UC_ARM64_REG_X29
 
-from extract.binary.arm64 import disassemble_one
-from extract.binary.memory import Memory
-from extract.binary.swiftstring import decode_string, encode_small_string, long_string_words
+from extract.binary.arm64 import call_mnemonics, disassemble_one, indirect_branches, memory_address, operands, register_index, returns
+from extract.binary.machine import Machine, page_size, stack_top, strip_signature
+from extract.binary.swiftstring import decode_string, encode_small_string, long_string_words, string_operation
 
-page_size = 0x10000
 return_marker = 0x7E00_0000_0000
 heap_start = 0x6000_0000_0000
-stack_top = 0x7F00_0000_0000
 placeholder_base = 0x5100_0000_0000
 unknown_result_base = 0x5000_0000_0000
-mapped_page_limit = 30000
+result_size = 64
 once_done = 0xFFFF_FFFF_FFFF_FFFF
-mask64 = 0xFFFF_FFFF_FFFF_FFFF
 retain_call = re.compile(r"swift_(retain|bridgeObjectRetain|unknownObjectRetain)")
 release_call = re.compile(r"(release|Release)")
-returns = ("retab", "retaa", "ret")
-indirect_branches = ("braa", "brab", "braaz", "brabz", "br")
-calls = ("bl", "blr", "blraa", "blrab", "blraaz", "blrabz")
 
 
-class EmulatedMemory(Memory):
-    def __init__(self, runner):
-        self.runner = runner
-
-    def read(self, address, size):
-        try:
-            self.runner.map(address, size)
-            return bytes(self.runner.uc.mem_read(address, size))
-        except UcError:
-            return None
-
-
-class FunctionRunner:
+class FunctionRunner(Machine):
     def __init__(self, target):
+        super().__init__(target.memory.read)
         self.memory = target.memory
         self.image = target.image
         self.symbols = target.symbols
-        self.uc = Uc(UC_ARCH_ARM64, UC_MODE_ARM)
-        self.mapped = set()
-        self.uc.hook_add(UC_HOOK_MEM_READ_UNMAPPED | UC_HOOK_MEM_WRITE_UNMAPPED | UC_HOOK_MEM_FETCH_UNMAPPED, self.on_unmapped)
-        self.map(stack_top - 0x100000, 0x200000)
         self.map(return_marker, page_size)
         self.heap_next = heap_start
         self.decoded = {}
-        self.calls = []
         self.call_strings = []
-        self.emulated_memory = EmulatedMemory(self)
         for register in range(29):
             self.set_reg(register, placeholder_base + register * 0x1000)
-
-    def map(self, address, size=page_size):
-        start = address & ~(page_size - 1)
-        end = (address + size + page_size - 1) & ~(page_size - 1)
-        for page in range(start, end, page_size):
-            if page in self.mapped:
-                continue
-            self.uc.mem_map(page, page_size, UC_PROT_ALL)
-            self.mapped.add(page)
-            data = self.memory.read(page, page_size)
-            if data:
-                self.uc.mem_write(page, data)
-
-    def on_unmapped(self, uc, access, address, size, value, user):
-        if address >= 1 << 48 or len(self.mapped) > mapped_page_limit:
-            return False
-        self.map(address)
-        return True
-
-    def reg(self, index):
-        return self.uc.reg_read(UC_ARM64_REG_X0 + index)
-
-    def set_reg(self, index, value):
-        self.uc.reg_write(UC_ARM64_REG_X0 + index, value & mask64)
-
-    def u64(self, address):
-        try:
-            self.map(address, 8)
-            return struct.unpack("<Q", self.uc.mem_read(address, 8))[0]
-        except UcError:
-            return 0
-
-    def write64(self, address, value):
-        try:
-            self.map(address, 8)
-            self.uc.mem_write(address, struct.pack("<Q", value & mask64))
-        except UcError:
-            pass
+        self.result = self.alloc(result_size)
+        self.set_reg(8, self.result)
 
     def alloc(self, size):
         address = self.heap_next
@@ -100,14 +38,14 @@ class FunctionRunner:
         return address
 
     def string(self, low, high):
-        return decode_string(self.emulated_memory, low, high)
+        return decode_string(self, low, high)
 
     def string_or_unknown(self, low, high):
         value = self.string(low, high)
         return value if value is not None else "{?}"
 
     def string_at(self, address):
-        return self.string_or_unknown(self.u64(address), self.u64(address + 8))
+        return self.string_or_unknown(self.read64(address), self.read64(address + 8))
 
     def make_string(self, text):
         small = encode_small_string(text)
@@ -125,17 +63,8 @@ class FunctionRunner:
             self.decoded[address] = disassemble_one(data, address)
         return self.decoded[address]
 
-    @staticmethod
-    def strip_signature(value):
-        if value >> 48 and (value & 0xFFFF_FFFF_FFFF) < (1 << 40):
-            return value & 0xFF_FFFF_FFFF
-        return value
-
     def run(self, start, steps=20000):
-        self.uc.reg_write(UC_ARM64_REG_LR, return_marker)
-        if not self.uc.reg_read(UC_ARM64_REG_SP):
-            self.uc.reg_write(UC_ARM64_REG_SP, stack_top)
-            self.uc.reg_write(UC_ARM64_REG_X29, stack_top)
+        self.set_link_register(return_marker)
         pc = start
         for _ in range(steps):
             if pc == return_marker:
@@ -147,34 +76,30 @@ class FunctionRunner:
         return False
 
     def first_register(self, instruction):
-        return self.reg(int(instruction.op_str.split(",")[0].strip()[1:]))
+        return self.reg(register_index(operands(instruction)[0]))
 
     def execute(self, instruction, pc):
         mnemonic = instruction.mnemonic
         if mnemonic in returns:
-            return self.strip_signature(self.uc.reg_read(UC_ARM64_REG_LR))
+            return strip_signature(self.link_register())
         if mnemonic in indirect_branches:
-            return self.dispatch(self.strip_signature(self.first_register(instruction)), pc + 4, tail=True)
-        if mnemonic in calls:
-            target = instruction.operands[0].imm if mnemonic == "bl" else self.strip_signature(self.first_register(instruction))
-            self.uc.reg_write(UC_ARM64_REG_LR, pc + 4)
+            return self.dispatch(strip_signature(self.first_register(instruction)), pc + 4, tail=True)
+        if mnemonic in call_mnemonics:
+            target = instruction.operands[0].imm if mnemonic == "bl" else strip_signature(self.first_register(instruction))
+            self.set_link_register(pc + 4)
             return self.dispatch(target, pc + 4, tail=False)
         if mnemonic == "b" and instruction.operands and instruction.operands[0].type == ARM64_OP_IMM and not self.image.in_text(instruction.operands[0].imm):
-            return self.dispatch(instruction.operands[0].imm, self.uc.reg_read(UC_ARM64_REG_LR), tail=True)
+            return self.dispatch(instruction.operands[0].imm, self.link_register(), tail=True)
         if mnemonic in ("ldraa", "ldrab"):
             self.load_authenticated(instruction)
             return pc + 4
-        try:
-            self.uc.emu_start(pc, mask64, count=1)
-            return self.uc.reg_read(UC_ARM64_REG_PC)
-        except UcError:
-            return pc + 4
+        return self.execute_to_next(pc)
 
     def load_authenticated(self, instruction):
-        parts = re.match(r"x(\d+), \[x(\d+)(?:, #(-?0x[0-9a-f]+|-?\d+))?\]", instruction.op_str)
-        if parts:
-            base = self.strip_signature(self.reg(int(parts.group(2))))
-            self.set_reg(int(parts.group(1)), self.u64(base + int(parts.group(3) or "0", 0)))
+        location = memory_address(instruction, writeback=True)
+        if location:
+            base = strip_signature(self.reg(register_index(location[0])))
+            self.set_reg(register_index(operands(instruction)[0]), self.read64(base + location[1]))
 
     def dispatch(self, target, return_address, tail):
         if target is None:
@@ -186,7 +111,7 @@ class FunctionRunner:
         if not name and isinstance(resolved, int) and self.image.in_text(resolved):
             return resolved
         if tail:
-            return_address = self.strip_signature(self.uc.reg_read(UC_ARM64_REG_LR))
+            return_address = strip_signature(self.link_register())
         return self.call_external(name, return_address)
 
     def call_external(self, name, return_address):
@@ -202,19 +127,18 @@ class FunctionRunner:
             return return_address
         if retain_call.search(name) or name.startswith("_objc_retain") or release_call.search(name):
             return return_address
-        self.calls.append(name)
         self.call_strings.append((name, self.string(self.reg(0), self.reg(1))))
         for register in range(8):
-            self.set_reg(register, unknown_result_base + (len(self.calls) << 20) + register * 0x100)
+            self.set_reg(register, unknown_result_base + (len(self.call_strings) << 20) + register * 0x100)
         return return_address
 
     def run_once(self, return_address):
         token, function, context = self.reg(0), self.reg(1), self.reg(2)
-        if self.u64(token) == once_done:
+        if self.read64(token) == once_done:
             return return_address
         self.write64(token, once_done)
         self.set_reg(0, context)
-        self.uc.reg_write(UC_ARM64_REG_LR, return_address)
+        self.set_link_register(return_address)
         return function
 
     def allocate(self, name):
@@ -238,34 +162,42 @@ class FunctionRunner:
         self.write64(target + 8, high)
 
     def string_call(self, name):
-        if name == "_$sSS6appendyySSF" or "DefaultStringInterpolationV13appendLiteral" in name:
-            self.append_to_string_at(self.reg(20), self.string_or_unknown(self.reg(0), self.reg(1)))
-            return True
-        if "DefaultStringInterpolationV19appendInterpolation" in name:
-            self.append_to_string_at(self.reg(20), self.string_at(self.reg(0)))
-            return True
-        if "SS19stringInterpolation" in name:
-            return True
-        if name == "_$sSS1poiyS2S_SStFZ":
-            result = self.string_or_unknown(self.reg(0), self.reg(1)) + self.string_or_unknown(self.reg(2), self.reg(3))
-        elif "DefaultStringInterpolationV15literalCapacity" in name:
-            result = ""
-        elif "joined9separator" in name and "JoinedSequence" not in name:
-            result = self.joined()
-        elif name.startswith("_$sSS") and ("lowercased" in name or "uppercased" in name):
-            text = self.string_or_unknown(self.reg(0), self.reg(1))
-            result = text.lower() if "lowercased" in name else text.upper()
-        else:
+        operation = string_operation(name)
+        if operation is None:
             return False
-        low, high = self.make_string(result)
-        self.set_reg(0, low)
-        self.set_reg(1, high)
+        if operation == "append":
+            self.append_to_string_at(self.reg(20), self.string_or_unknown(self.reg(0), self.reg(1)))
+        elif operation == "interpolate":
+            self.append_to_string_at(self.reg(20), self.string_at(self.reg(0)))
+        elif operation != "finish":
+            low, high = self.make_string(self.string_result(operation))
+            self.set_reg(0, low)
+            self.set_reg(1, high)
         return True
+
+    def string_result(self, operation):
+        if operation == "begin":
+            return ""
+        if operation == "join":
+            return self.joined()
+        text = self.string_or_unknown(self.reg(0), self.reg(1))
+        if operation == "concatenate":
+            return text + self.string_or_unknown(self.reg(2), self.reg(3))
+        return text.lower() if operation == "lowercase" else text.upper()
 
     def joined(self):
         separator = self.string_or_unknown(self.reg(0), self.reg(1))
-        candidates = (self.u64(self.reg(20)), self.reg(20))
-        array = next((candidate for candidate in candidates if 0 < self.u64(candidate + 16) < 256), None)
+        candidates = (self.read64(self.reg(20)), self.reg(20))
+        array = next((candidate for candidate in candidates if 0 < self.read64(candidate + 16) < 256), None)
         if not array:
             return separator.join(["{?}"])
-        return separator.join(self.string_at(array + 32 + 16 * index) for index in range(self.u64(array + 16)))
+        return separator.join(self.string_at(array + 32 + 16 * index) for index in range(self.read64(array + 16)))
+
+
+def run_getter(target, getter, case, steps):
+    runner = FunctionRunner(target)
+    slot = runner.alloc(16)
+    runner.write64(slot, case)
+    runner.set_reg(0, case)
+    runner.set_reg(20, slot)
+    return runner if runner.run(getter, steps) else None

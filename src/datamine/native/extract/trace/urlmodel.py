@@ -46,7 +46,7 @@ def render(entry):
     url = f"{entry['scheme'] or 'https'}://{entry['host']}" if entry["host"] else ""
     url += entry["path"] or ""
     if entry["query"]:
-        url += "?" + "&".join(f"{pair[0]}={pair[1]}" for pair in entry["query"])
+        url += "?" + query_string(entry)
     return url
 
 
@@ -71,7 +71,7 @@ class UrlObjects:
 
     def create(self, kind, **fields):
         handle = handle_base + (len(self.entries) + 1) * handle_stride
-        self.entries[handle] = {"kind": kind, "scheme": None, "host": None, "path": "", "query": [], "method": None, "headers": {}, "body": False, "parent": None, "consumed": False, **fields}
+        self.entries[handle] = {"kind": kind, "scheme": None, "host": None, "path": "", "query": [], "method": None, "headers": {}, "body": False, "consumed": False, **fields}
         return handle
 
     def is_kind(self, handle, kind):
@@ -120,7 +120,7 @@ class UrlObjects:
             self.entries[source]["consumed"] = True
             if self.entries[source].get("inferred"):
                 base["inferred"] = True
-        return self.create(kind, parent=source, **base)
+        return self.create(kind, **base)
 
     def items_in_array(self, emulator, array):
         if self.is_kind(array, "array"):
@@ -147,8 +147,8 @@ class UrlObjects:
         self.entries[target]["query"] = self.pairs(handles)
         self.entries[target]["inferred"] = inferred
 
-    def item_handles(self, pairs, **extra):
-        return [self.create("item", name=pair[0], value=pair[1], site=pair[2] if len(pair) > 2 else None, **extra) for pair in pairs]
+    def item_handles(self, pairs):
+        return [self.create("item", name=pair[0], value=pair[1], site=pair[2] if len(pair) > 2 else None) for pair in pairs]
 
     def finished(self, handle):
         entry = self.entries[handle]
@@ -172,6 +172,5 @@ class UrlObjects:
             "body": entry["body"],
             "kind": entry["kind"],
             "inferredParams": entry.get("inferred", False),
-            "partial": bool(entry.get("implicit")),
             "methodFromEnum": bool(entry.get("methodFromEnum")),
         }

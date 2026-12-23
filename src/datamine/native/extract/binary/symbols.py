@@ -3,28 +3,21 @@ import re
 import struct
 import subprocess
 
-from extract.binary.arm64 import adr_offset, adrp_page, is_adrp_to
+from extract.binary.arm64 import add_immediate, added_page_address, adr_offset, adrp_page, is_add_immediate, is_adr, is_adrp, is_adrp_to, is_load_immediate, load_offset
 
 symbol_line = re.compile(r"^(0x[0-9a-f]+):\s+\(regular\)\s+(\S+)")
-whole_symbol_line = re.compile(r"^(0x[0-9a-f]+):\s+\(regular\)\s+(\S+)$")
 
 
-def read_symbol_file(path):
-    symbols = {}
+def read_symbols(path):
     with open(path, errors="replace") as handle:
         for line in handle:
             match = symbol_line.match(line.strip())
             if match:
-                symbols.setdefault(int(match.group(1), 16), match.group(2))
-    return symbols
+                yield int(match.group(1), 16), match.group(2)
 
 
 def text_symbols(image, path):
-    with open(path, errors="replace") as handle:
-        for line in handle:
-            match = whole_symbol_line.match(line.strip())
-            if match and image.in_text(int(match.group(1), 16)):
-                yield int(match.group(1), 16), match.group(2)
+    return ((address, name) for address, name in read_symbols(path) if image.in_text(address))
 
 
 def export_symbols(cache_dir, image, path):
@@ -40,7 +33,7 @@ class Symbols:
         self.memory = memory
         self.names = {}
         for path in symbol_files:
-            for address, name in read_symbol_file(path).items():
+            for address, name in read_symbols(path):
                 self.names.setdefault(address, name)
         self.targets = {}
 
@@ -58,24 +51,22 @@ class Symbols:
             return address
         first, second, third, _ = struct.unpack("<4I", data)
         if is_adrp_to(first, 1) and second & 0xFFC003FF == 0x91000021:
-            selector = self.memory.cstring(adrp_page(first, address) + ((second >> 10) & 0xFFF), 256)
+            selector = self.memory.cstring(added_page_address(first, second, address), 256)
             return ("import", "objc:" + selector)
         if is_adrp_to(first, 1) and second & 0xFFC003FF == 0xF9400021:
-            reference = self.memory.load_pointer(adrp_page(first, address) + ((second >> 10) & 0xFFF) * 8)
+            reference = self.memory.load_pointer(adrp_page(first, address) + load_offset(second))
             if isinstance(reference, int):
                 return ("import", "objc:" + self.memory.cstring(reference, 256))
-        if first & 0x9F000000 == 0x10000000 and second & 0xFF800000 == 0xD2800000 and third & 0xFF200000 == 0xCB000000:
+        if is_adr(first) and second & 0xFF800000 == 0xD2800000 and third & 0xFF200000 == 0xCB000000:
             x16 = address + adr_offset(first)
             return x16 - (((second >> 5) & 0xFFFF) << ((third >> 10) & 0x3F))
-        if first & 0x9F000000 == 0x90000000:
+        if is_adrp(first):
             page = adrp_page(first, address)
-            if second & 0xFFC00000 == 0xF9400000:
-                return self.memory.load_pointer(page + ((second >> 10) & 0xFFF) * 8)
-            if second & 0xFF800000 == 0x91000000:
-                slot = page + ((second >> 10) & 0xFFF)
-                if third & 0xFFC00000 == 0xF9400000:
-                    return self.memory.load_pointer(slot + ((third >> 10) & 0xFFF) * 8)
-                return slot
+            if is_load_immediate(second):
+                return self.memory.load_pointer(page + load_offset(second))
+            if is_add_immediate(second):
+                slot = page + add_immediate(second)
+                return self.memory.load_pointer(slot + load_offset(third)) if is_load_immediate(third) else slot
         return address
 
     def name(self, address):

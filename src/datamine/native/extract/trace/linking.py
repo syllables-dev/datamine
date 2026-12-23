@@ -1,11 +1,10 @@
-import bisect
 import re
 from collections import defaultdict
 
-from extract.binary.arm64 import add_immediate, adr_offset, branch_destination, destination_register, is_adr, is_adrp, is_add_immediate, is_b, is_bl, source_register, words
+from extract.binary.arm64 import added_page_address, adr_offset, branch_destination, destination_register, is_add_immediate, is_adr, is_adrp, is_b, is_bl, source_register, words
+from extract.trace.urlapis import query_item_api
 
 placeholder = re.compile(r"\{[^}]*\}")
-query_item_api = "URLQueryItem(name:value:)"
 link_depth = 8
 hub_fan_in = 6
 
@@ -13,11 +12,6 @@ hub_fan_in = 6
 def reference_graph(image, kinds=("call", "take")):
     start, end = image.text[0], image.text_end
     instructions = words(image.code())
-    functions = image.functions
-
-    def owner(address):
-        return functions[bisect.bisect_right(functions, address) - 1] if address >= functions[0] else None
-
     edges, fan_in = defaultdict(set), defaultdict(int)
 
     def add(source, target):
@@ -28,15 +22,15 @@ def reference_graph(image, kinds=("call", "take")):
     for index, word in enumerate(instructions):
         address = start + index * 4
         if (is_b(word) or is_bl(word)) and "call" in kinds:
-            add(owner(address), branch_destination(word, address))
+            add(image.function_at(address), branch_destination(word, address))
         elif "take" not in kinds:
             continue
         elif is_adrp(word) and index + 1 < len(instructions):
             following = instructions[index + 1]
             if is_add_immediate(following) and source_register(following) == destination_register(word):
-                add(owner(address), (address & ~0xFFF) + (adr_offset(word) << 12) + add_immediate(following))
+                add(image.function_at(address), added_page_address(word, following, address))
         elif is_adr(word):
-            add(owner(address), address + adr_offset(word))
+            add(image.function_at(address), address + adr_offset(word))
     return edges, fan_in
 
 
@@ -101,6 +95,5 @@ def link_query_items(image, requests, site_rows):
             for name, value, site in items:
                 if name not in present:
                     record["query"].append([name, value, int(site, 16)])
-            record.setdefault("linkedFrom", []).append(hex(producer))
         links.append((hex(producer), hex(nearest[0]), reached[0][0]))
     return links

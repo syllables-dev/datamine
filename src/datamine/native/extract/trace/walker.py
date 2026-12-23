@@ -1,12 +1,13 @@
 import itertools
-import json
 from collections import Counter, defaultdict
 
 from capstone.arm64 import ARM64_OP_IMM
 
-from extract.binary.arm64 import base_mnemonic, call_mnemonics, conditional_branches, disassemble, indirect_branches, operands, register_index, returns, selects
+from extract.binary.arm64 import base_mnemonic, call_mnemonics, conditional_branches, indirect_branches, operands, register_index, returns, selects
+from extract.binary.swiftstring import string_operation
 from extract.trace.emulator import Emulator, Heap, Placeholders
 from extract.trace.graph import FunctionGraphs
+from extract.trace.urlapis import objc_url_apis, query_item_api, url_api
 from extract.trace.values import Values
 
 walk_budget = 20000
@@ -15,39 +16,6 @@ caller_chain_depth = 3
 callers_per_function = 12
 chains_per_level = 24
 chain_combinations = 36
-
-swift_url_apis = {
-    "10Foundation12URLQueryItemV4name5value": "URLQueryItem(name:value:)",
-    "10Foundation13URLComponentsV4pathSSvs": "URLComponents.path=",
-    "10Foundation3URLV22appendingPathComponent": "URL.appendingPathComponent",
-    "10Foundation3URLV9appending4path": "URL.appending(path:)",
-    "10Foundation3URLV6string": "URL(string:)",
-    "10Foundation13URLComponentsV6string": "URLComponents(string:)",
-}
-
-objc_url_apis = {
-    "objc:URLWithString:": ("URLWithString:", [2]),
-    "objc:URLWithString:relativeToURL:": ("URLWithString:relativeToURL:", [2]),
-    "objc:initWithString:": ("initWithString:", [2]),
-    "objc:componentsWithString:": ("componentsWithString:", [2]),
-    "objc:queryItemWithName:value:": ("queryItemWithName:value:", [2, 3]),
-    "objc:initWithName:value:": ("initWithName:value:", [2, 3]),
-    "objc:setPath:": ("setPath:", [2]),
-    "objc:URLByAppendingPathComponent:": ("URLByAppendingPathComponent:", [2]),
-    "objc:URLByAppendingPathComponent:isDirectory:": ("URLByAppendingPathComponent:", [2]),
-    "objc:mapPropertyKey:toPayloadKeyPath:": ("mapPropertyKey:toPayloadKeyPath:", [2, 3]),
-    "objc:mapPropertyKey:toPayloadKeyPaths:valueTransformer:": ("mapPropertyKey:toPayloadKeyPaths:", [2, 3]),
-    "objc:mapPropertyKey:toPayloadKeyPaths:valueTransformerFunction:": ("mapPropertyKey:toPayloadKeyPaths:", [2, 3]),
-    "objc:setValue:forHTTPHeaderField:": ("setValue:forHTTPHeaderField:", [2, 3]),
-}
-
-
-def url_api(name):
-    if name.startswith("objc:"):
-        entry = objc_url_apis.get(name)
-        return entry[0] if entry else None
-    return next((label for key, label in swift_url_apis.items() if key in name), None)
-
 
 def depends_on_arguments(rows):
     return any("{arg" in str(row.get(key)) for row in rows for key in ("name", "value", "arg"))
@@ -84,7 +52,6 @@ def flip_select(emulator, instruction, inputs):
 
 class Walker:
     def __init__(self, target, placeholders=None, heap=None, values=None):
-        self.target = target
         self.memory = target.memory
         self.image = target.image
         self.symbols = target.symbols
@@ -95,26 +62,22 @@ class Walker:
         self.results = []
         self.budget = 0
         self.flip = set()
-        self.record_targets = set()
 
     def new_emulator(self, budget=walk_budget):
         self.budget = budget
         return Emulator(self.memory, self.placeholders)
 
-    def callee_name(self, address):
-        return self.symbols.name(address)
-
     def placeholder_registers(self, emulator, name, registers=range(8)):
         for register in registers:
             emulator.set_reg(register, self.placeholders.fresh(name))
 
-    def run_blocks(self, emulator, blocks, trail, function, record_site, stop_at=None):
+    def run_blocks(self, emulator, blocks, trail, function, record_site=None, stop_at=None):
         for leader in trail:
             for instruction in blocks[leader]:
                 if stop_at is not None and instruction.address == stop_at:
                     return
                 self.step(emulator, instruction, function, record_site)
-                if record_site is not None and instruction.address == record_site:
+                if instruction.address == record_site:
                     return
 
     def step(self, emulator, instruction, function, record_site, depth=0):
@@ -132,11 +95,8 @@ class Walker:
 
     def step_call(self, emulator, instruction, mnemonic, function, record_site, depth):
         direct = mnemonic == "bl" and instruction.operands and instruction.operands[0].type == ARM64_OP_IMM
-        name = self.callee_name(instruction.operands[0].imm) if direct else ""
+        name = self.symbols.name(instruction.operands[0].imm) if direct else ""
         recording = instruction.address == record_site and depth == 0
-        if recording and mnemonic == "bl" and instruction.operands[0].imm in self.record_targets:
-            self.record_definition(emulator, instruction, function)
-            return
         outcome = self.model_call(emulator, name, instruction.address, function, recording)
         if outcome is False:
             return
@@ -149,22 +109,13 @@ class Walker:
             return
         if not name and outcome is None and mnemonic == "bl" and depth < 3:
             target = instruction.operands[0].imm
-            if self.graphs.contains(target) and self.follow(emulator, target, function, record_site, depth + 1):
+            if self.image.in_text(target) and self.follow(emulator, target, function, record_site, depth + 1):
                 return
         if outcome:
             emulator.set_reg(0, outcome[0])
             emulator.set_reg(1, outcome[1])
         else:
             self.placeholder_registers(emulator, name.lstrip("_") or "indirect")
-
-    def record_definition(self, emulator, instruction, function):
-        verified, arguments = [], {}
-        for low in (0, 2, 4, 6):
-            text = self.values.decode(emulator.reg(low), emulator.reg(low + 1), verified)
-            if text and "{" not in text:
-                arguments[f"x{low}"] = text
-        self.results.append({"image": self.image.name, "function": hex(function), "site": hex(instruction.address), "api": f"definition:{hex(instruction.operands[0].imm)}", "arg": json.dumps(arguments, sort_keys=True), "verified": bool(verified)})
-        self.placeholder_registers(emulator, "definition")
 
     def follow(self, emulator, target, function, record_site, depth):
         route = self.graphs.callee_route(target)
@@ -211,7 +162,7 @@ class Walker:
 
     def record_swift_api(self, emulator, api, site, function, verified):
         row = {"image": self.image.name, "function": hex(function), "site": hex(site), "api": api}
-        if api == "URLQueryItem(name:value:)":
+        if api == query_item_api:
             row["name"] = self.values.decode(emulator.reg(0), emulator.reg(1), verified)
             row["value"] = self.values.decode(emulator.reg(2), emulator.reg(3), verified)
         elif api == "URL.appending(path:)":
@@ -222,19 +173,19 @@ class Walker:
         self.results.append(row)
 
     def model_swift_string(self, emulator, name, verified):
-        values = self.values
-        if "joined9separator" in name and "JoinedSequence" not in name:
+        values, operation = self.values, string_operation(name)
+        if operation == "join":
             return self.joined(emulator, verified)
-        if name == "_$sSS1poiyS2S_SStFZ":
+        if operation == "concatenate":
             return values.make_string(values.argument(emulator, 0, verified) + values.argument(emulator, 2, verified))
-        if "DefaultStringInterpolationV15literalCapacity" in name:
+        if operation == "begin":
             return values.make_string("")
-        if "SS19stringInterpolation" in name:
+        if operation == "finish":
             return emulator.reg(0), emulator.reg(1)
-        if "DefaultStringInterpolationV13appendLiteral" in name or name == "_$sSS6appendyySSF":
+        if operation == "append":
             self.append_string(emulator, values.argument(emulator, 0, verified), verified)
             return False
-        if "DefaultStringInterpolationV19appendInterpolation" in name:
+        if operation == "interpolate":
             self.append_string(emulator, "{?}", verified)
             return False
         return None
@@ -281,7 +232,7 @@ class Walker:
                 emulator = self.new_emulator()
                 for level, ((function, site), trail) in enumerate(zip(chain, combination)):
                     innermost = level == len(chain) - 1
-                    self.run_blocks(emulator, levels[level][0], trail, function, site if innermost else -1, stop_at=None if innermost else site)
+                    self.run_blocks(emulator, levels[level][0], trail, function, site if innermost else None, stop_at=None if innermost else site)
 
         def run_both():
             run_combinations()
@@ -295,15 +246,11 @@ class Walker:
 
     def url_call_sites(self):
         sites, callers = defaultdict(list), defaultdict(list)
-        start = self.image.text[0]
-        for instruction in disassemble(self.graphs.code, start):
-            if instruction.mnemonic != "bl":
-                continue
-            target = instruction.operands[0].imm
-            if self.graphs.contains(target):
-                callers[target].append(instruction.address)
-            elif url_api(self.callee_name(target)):
-                sites[self.graphs.bounds(instruction.address)[0]].append(instruction.address)
+        for address, callee in self.image.calls():
+            if self.image.in_text(callee):
+                callers[callee].append(address)
+            elif url_api(self.symbols.name(callee)):
+                sites[self.image.function_at(address)].append(address)
         return sites, callers
 
     def trace_site(self, function, site, paths, blocks):
@@ -323,7 +270,7 @@ class Walker:
             next_frontier = []
             for chain in frontier:
                 for caller_site in callers.get(chain[0][0], [])[:callers_per_function]:
-                    longer = [(self.graphs.bounds(caller_site)[0], caller_site)] + chain
+                    longer = [(self.image.function_at(caller_site), caller_site)] + chain
                     found = self.emulate_chain(longer, chain_combinations)
                     for row in found:
                         row["via"] = [hex(address) for _, address in longer[:-1]]
@@ -350,7 +297,7 @@ class Walker:
             api = rows[0]["api"]
         else:
             call = next(instruction for instruction in self.graphs.graph(function)[0] if instruction.address == site)
-            api = url_api(self.callee_name(call.operands[0].imm))
+            api = url_api(self.symbols.name(call.operands[0].imm))
         observed = Counter((row.get("name"), row.get("value"), row.get("arg"), row["verified"]) for row in rows)
         return {
             "image": self.image.name,

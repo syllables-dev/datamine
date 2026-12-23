@@ -1,4 +1,4 @@
-from extract.binary.arm64 import is_indirect_branch, is_move_wide, is_return_or_branch, is_store, move_wide_value, words
+from extract.binary.arm64 import destination_register, is_bl, is_indirect_branch, is_move_wide, is_return_or_branch, is_store, move_wide_value
 from extract.binary.swiftstring import small_string
 
 cstring_sections = ("__TEXT.__cstring", "__TEXT.__oslogstring")
@@ -53,7 +53,7 @@ class SmallStringScanner:
 
     def scan(self, word):
         if is_move_wide(word):
-            register = word & 0x1F
+            register = destination_register(word)
             self.registers[register] = move_wide_value(word, self.registers.get(register, 0))
             self.fresh.add(register)
             return
@@ -64,7 +64,7 @@ class SmallStringScanner:
             return
         if is_return_or_branch(word):
             self.flush()
-            if word & 0xFC000000 == 0x94000000:
+            if is_bl(word):
                 for register in range(19):
                     self.registers.pop(register, None)
             else:
@@ -73,17 +73,16 @@ class SmallStringScanner:
             return
         if is_store(word):
             return
-        register = word & 0x1F
+        register = destination_register(word)
         self.registers.pop(register, None)
         self.fresh.discard(register)
 
 
-def small_strings(memory, image):
-    start = image.text[0]
+def small_strings(image):
     function_starts = set(image.functions)
     scanner = SmallStringScanner()
-    for index, word in enumerate(words(image.code())):
-        if start + index * 4 in function_starts:
+    for address, word in image.addressed_words():
+        if address in function_starts:
             scanner.flush()
             scanner.reset()
         scanner.scan(word)
@@ -124,4 +123,4 @@ def drop_splices(found, anchors):
 
 
 def inventory(memory, image):
-    return cstrings(memory, image) | small_strings(memory, image) | const_strings(memory, image)
+    return cstrings(memory, image) | small_strings(image) | const_strings(memory, image)

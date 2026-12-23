@@ -3,17 +3,13 @@ import os
 
 from extract.files import read_json, write_json
 
-dropped_request_fields = ("variants", "paramSeen")
-
 
 def images_of(sources):
     return sorted({source.split(":", 1)[0] for source in sources})
 
 
 def request_snapshot(request):
-    snapshot = {key: value for key, value in request.items() if key not in dropped_request_fields}
-    snapshot["sources"] = images_of(request["sources"])
-    return snapshot
+    return {**request, "sources": images_of(request["sources"])}
 
 
 def definitions_by_image(definitions):
@@ -63,7 +59,7 @@ def write_snapshot(directory, data):
 
 
 def read_snapshot(directory):
-    data = {}
+    data = {section: {} for section in snapshot_file_of}
     for name in snapshot_files:
         path = os.path.join(directory, f"{name}.json")
         if os.path.exists(path):

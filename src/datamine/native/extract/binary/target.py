@@ -30,11 +30,24 @@ def open_file(path):
     return Target(memory, Image(memory, memory.base, os.path.basename(path)), Symbols(memory))
 
 
-def open_cache_image(cache, name, symbol_files=()):
+def open_cache_image(cache, name, symbol_files):
     return Target(cache, Image(cache, image_header(cache, name), name), Symbols(cache, symbol_files))
 
 
-def open_target(cache_dir, target, symbol_files=(), cache=None):
+def open_target(cache_dir, target, symbol_files=()):
     if os.path.isfile(target):
         return open_file(target)
-    return open_cache_image(cache or SharedCache(cache_dir), target, symbol_files)
+    return open_cache_image(SharedCache(cache_dir), target, symbol_files)
+
+
+def scan_images(inspect, cache_dir, images):
+    memory = SharedCache(cache_dir)
+    found = []
+    for path, header in images:
+        try:
+            row = inspect(memory, Image(memory, header, os.path.basename(path)))
+        except Exception as error:
+            row = {"error": repr(error)[:120]}
+        if row:
+            found.append({"path": path, **row})
+    return found

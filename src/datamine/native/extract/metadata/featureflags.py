@@ -2,13 +2,10 @@ import os
 import plistlib
 
 from extract.binary.callsites import call_sites
-from extract.binary.image import Image
-from extract.binary.memory import SharedCache
-from extract.metadata.runner import FunctionRunner
-from extract.metadata.swiftmeta import SwiftMetadata
+from extract.binary.machine import strip_signature
+from extract.metadata.runner import run_getter
+from extract.metadata.swiftmeta import SwiftMetadata, feature_flag_protocol
 
-key_protocol = "_$s12FeatureFlags0aB3KeyMp"
-key_protocol_name = "FeatureFlags.FeatureFlagsKey"
 getter_markers = {"domain": "6domains12StaticString", "feature": "7features12StaticString"}
 enabled_calls = ("os_feature_enabled_impl", "os_feature_enabled_simple_impl")
 static_string_scalar_flag = 1
@@ -19,26 +16,17 @@ domain_folders = ("Domain", os.path.join("Unified", "Domain"))
 global_overrides = "Global.plist"
 
 
-def is_key_conformance(conformance):
-    name = str(conformance["protocol_name"])
-    return name == key_protocol or name.endswith(key_protocol_name)
-
-
 def static_string(runner):
     pointer, length, flags = runner.reg(0), runner.reg(1), runner.reg(2)
     if flags & static_string_scalar_flag or not 0 < length < name_limit:
         return None
-    data = runner.emulated_memory.read(runner.strip_signature(pointer), length)
+    data = runner.read(strip_signature(pointer), length)
     return data.decode("utf-8", "replace") if data and len(data) == length else None
 
 
-def run_getter(target, getter, case):
-    runner = FunctionRunner(target)
-    slot = runner.alloc(16)
-    runner.write64(slot, case)
-    runner.set_reg(0, case)
-    runner.set_reg(20, slot)
-    return static_string(runner) if runner.run(getter, getter_steps) else None
+def getter_string(target, getter, case):
+    runner = run_getter(target, getter, case, getter_steps)
+    return static_string(runner) if runner else None
 
 
 def getters(meta, conformance):
@@ -72,16 +60,14 @@ def key_cases(meta, conformance):
 def swift_flags(target):
     meta = SwiftMetadata(target.memory, target.image)
     rows = []
-    for conformance in meta.conformances():
-        if not is_key_conformance(conformance):
-            continue
+    for conformance in meta.conformances_to(feature_flag_protocol):
         witnesses = getters(meta, conformance)
         if not witnesses:
             rows.append({"image": target.name, "type": conformance["type_name"], "error": "no domain and feature getters"})
             continue
         for case, name in key_cases(meta, conformance):
-            domain = run_getter(target, witnesses["domain"], case)
-            feature = run_getter(target, witnesses["feature"], case)
+            domain = getter_string(target, witnesses["domain"], case)
+            feature = getter_string(target, witnesses["feature"], case)
             rows.append({"image": target.name, "type": conformance["type_name"], "case": name, "domain": domain, "feature": feature})
     return rows
 
@@ -104,24 +90,6 @@ def call_flags(target):
         if domain and feature:
             rows.append({"image": target.name, "site": hex(site), "domain": domain, "feature": feature})
     return rows
-
-
-def has_swift_keys(memory, image):
-    if not image.section("__TEXT.__swift5_proto")[1]:
-        return False
-    return any(is_key_conformance(conformance) for conformance in SwiftMetadata(memory, image).conformances())
-
-
-def scan_images(cache_dir, images):
-    memory = SharedCache(cache_dir)
-    found = []
-    for path, header in images:
-        try:
-            if has_swift_keys(memory, Image(memory, header, os.path.basename(path))):
-                found.append(path)
-        except Exception:
-            continue
-    return found
 
 
 def target_flags(target):

@@ -1,6 +1,7 @@
 small_string_tags = (0xE, 0xA)
 native_string_tags = (0xD, 0x1, 0x9, 0x5, 0xF, 0x3, 0xB)
 long_string_header = 0x20
+string_argument_registers = (0, 2, 4, 6)
 
 
 def is_printable(raw):
@@ -53,3 +54,23 @@ def encode_small_string(text):
 
 def long_string_words(buffer, length):
     return 0xD000_0000_0000_0000 | length, 0x8000_0000_0000_0000 | buffer
+
+
+def string_operation(name):
+    if name == "_$sSS6appendyySSF" or "DefaultStringInterpolationV13appendLiteral" in name:
+        return "append"
+    if "DefaultStringInterpolationV19appendInterpolation" in name:
+        return "interpolate"
+    if "DefaultStringInterpolationV15literalCapacity" in name:
+        return "begin"
+    if "SS19stringInterpolation" in name:
+        return "finish"
+    if name == "_$sSS1poiyS2S_SStFZ":
+        return "concatenate"
+    if "joined9separator" in name and "JoinedSequence" not in name:
+        return "join"
+    if name.startswith("_$sSS") and "lowercased" in name:
+        return "lowercase"
+    if name.startswith("_$sSS") and "uppercased" in name:
+        return "uppercase"
+    return None

@@ -1,16 +1,15 @@
-import bisect
 import re
 from collections import defaultdict
 
-from extract.binary.arm64 import branch_destination, disassemble, is_bl, operands, words
+from extract.binary.arm64 import call_mnemonics, disassemble, indirect_branches, loaded_addresses, operands, returns
+from extract.trace import methodsource
 from extract.trace.linking import neighbours, reference_graph
 
 method_case = re.compile(r"DataRequestV6MethodO(\d+)([a-z]+)\w*WC$")
-page_load = re.compile(r"\[(x\d+)(?:, #(0x[0-9a-f]+|\d+))?\]$")
 outlined_limit = 16
 argument_window = 48
 chain_depth = 8
-leaving_mnemonics = ("b", "bl", "br", "blr", "braa", "blraa", "braaz", "blraaz", "retaa", "retab")
+leaving_mnemonics = call_mnemonics | indirect_branches | returns | {"b"}
 
 
 def outlined_end(memory, image, target):
@@ -26,18 +25,16 @@ def outlined_end(memory, image, target):
 
 def method_case_loads(target, start, end, follow_outlined=True):
     memory, image, symbols = target.memory, target.image, target.symbols
-    pages, found = {}, []
-    for instruction in disassemble(memory.read(start, end - start), start):
-        parts = operands(instruction)
-        if follow_outlined and instruction.mnemonic == "bl" and parts[0].startswith("#"):
-            callee = int(parts[0][1:], 0)
+    body, found = list(disassemble(memory.read(start, end - start), start)), []
+    loads = {instruction.address: address for instruction, address in loaded_addresses(body)}
+    for instruction in body:
+        if follow_outlined and instruction.mnemonic == "bl":
+            callee = instruction.operands[0].imm
             callee_end = outlined_end(memory, image, callee)
             if callee_end:
                 found.extend(method_case_loads(target, callee, callee_end, False))
-        elif instruction.mnemonic == "adrp":
-            pages[parts[0]] = int(parts[1][1:], 0)
-        elif instruction.mnemonic == "ldr" and (load := page_load.search(instruction.op_str)) and load.group(1) in pages:
-            pointer = memory.load_pointer(pages[load.group(1)] + int(load.group(2) or "0", 0))
+        elif instruction.address in loads:
+            pointer = memory.load_pointer(loads[instruction.address])
             name = pointer[1] if isinstance(pointer, tuple) else symbols.get(pointer) if isinstance(pointer, int) else ""
             match = method_case.search(name or "")
             if match:
@@ -59,19 +56,13 @@ def immediate_method(memory, address, names):
 
 
 def method_sites(target, initialiser, names):
-    image = target.image
-    start = image.text[0]
     found, resolved = [], {}
-    for index, word in enumerate(words(image.code())):
-        if not is_bl(word):
-            continue
-        address = start + index * 4
-        callee = branch_destination(word, address)
+    for address, callee in target.image.calls():
         if callee not in resolved:
             resolved[callee] = target.symbols.name(callee) or ""
         if not initialiser.search(resolved[callee]):
             continue
-        owner = image.functions[bisect.bisect_right(image.functions, address) - 1]
+        owner = target.image.function_at(address)
         value = immediate_method(target.memory, address, names)
         if value is None:
             loads = method_case_loads(target, owner, address)
@@ -124,14 +115,8 @@ def link_methods(target, requests, initialiser, names):
             nearby = {neighbour for member in chain for neighbour in calls.get(member, ())}
             values = {value for member in nearby for value in by_function.get(member, ())}
         if len(values) == 1 and None not in values:
-            method = next(iter(values))
-            if record.get("method") and record["method"] != method:
-                record["methodBefore"] = record["method"]
-            record["method"] = method
-            record["methodFromEnum"] = True
-            record["methodSource"] = "MusicDataRequest.Method"
+            record["method"] = next(iter(values))
+            record["methodSource"] = methodsource.from_enum
             record.pop("possibleMethods", None)
             linked += 1
-        elif values - {None}:
-            record["possibleMethodsLinked"] = sorted(values - {None})
     return linked

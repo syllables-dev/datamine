@@ -1,24 +1,21 @@
-from extract.binary.arm64 import adrp_page, branch_destination, is_add_or_sub_immediate, is_adrp, is_bl, is_move_wide, is_orr_top_bit, is_store, move_wide_value, words
+from extract.binary.arm64 import add_immediate, adrp_page, branch_destination, destination_register, is_add_immediate, is_add_or_sub_immediate, is_adrp, is_bl, is_move_wide, is_orr_top_bit, is_store, move_wide_value, source_register
 
 
 def call_sites(image):
-    start = image.text[0]
     function_starts = set(image.functions)
     registers = {}
-    for index, word in enumerate(words(image.code())):
-        address = start + index * 4
+    for address, word in image.addressed_words():
         if address in function_starts:
             registers = {}
-        register = word & 0x1F
-        source = (word >> 5) & 0x1F
+        register, source = destination_register(word), source_register(word)
         if is_move_wide(word):
             registers[register] = move_wide_value(word, registers.get(register, 0))
         elif is_adrp(word):
             registers[register] = adrp_page(word, address)
         elif is_add_or_sub_immediate(word):
-            offset = ((word >> 10) & 0xFFF) << (12 if (word >> 22) & 1 else 0)
+            offset = add_immediate(word) << (12 if (word >> 22) & 1 else 0)
             if source in registers and source != 31:
-                registers[register] = registers[source] + (offset if word & 0xFF800000 == 0x91000000 else -offset)
+                registers[register] = registers[source] + (offset if is_add_immediate(word) else -offset)
             else:
                 registers.pop(register, None)
         elif is_orr_top_bit(word):

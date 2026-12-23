@@ -4,7 +4,7 @@ from collections import deque
 
 from capstone.arm64 import ARM64_OP_IMM
 
-from extract.binary.arm64 import base_mnemonic, call_mnemonics, conditional_branches, disassemble, indirect_branches, register_index, returns
+from extract.binary.arm64 import base_mnemonic, call_mnemonics, conditional_branches, disassemble, indirect_branches, operands, register_index, returns
 from extract.trace.emulator import Emulator
 
 jump_table_lookback = 14
@@ -30,14 +30,14 @@ def jump_table(instructions, index, start, end, memory, placeholders):
         candidate = instructions[back]
         if candidate.mnemonic != "cmp" or "#" not in candidate.op_str:
             continue
-        register_text, limit_text = [part.strip() for part in candidate.op_str.split(",")[:2]]
+        register_text, limit_text = operands(candidate)[:2]
         compared = register_index(register_text)
         if compared is None:
             return []
         limit = int(limit_text.lstrip("#"), 0)
         if limit > jump_table_limit:
             return []
-        destination = register_index(instructions[index].op_str.split(",")[0].strip())
+        destination = register_index(operands(instructions[index])[0])
         if destination is None:
             return []
         targets = set()
@@ -159,30 +159,21 @@ def shortest_path(successors, start, goals):
 
 class FunctionGraphs:
     def __init__(self, image, memory, placeholders):
-        self.functions = image.functions
-        self.start = image.text[0]
-        self.end = image.text_end
+        self.image = image
         self.code = image.code()
         self.memory = memory
         self.placeholders = placeholders
         self.graphs = {}
         self.callee_routes = {}
 
-    def contains(self, address):
-        return self.start <= address < self.end
-
-    def bounds(self, address):
-        index = bisect.bisect_right(self.functions, address) - 1
-        end = self.functions[index + 1] if index + 1 < len(self.functions) else self.end
-        return self.functions[index], end
-
     def instructions(self, start, end):
-        return list(disassemble(self.code[start - self.start:end - self.start], start))
+        base = self.image.text[0]
+        return disassemble(self.code[start - base:end - base], start)
 
     def graph(self, start):
         if start not in self.graphs:
-            _, end = self.bounds(start)
-            instructions = self.instructions(start, end)
+            _, end = self.image.function_bounds(start)
+            instructions = list(self.instructions(start, end))
             blocks, successors = control_flow(instructions, start, end, self.memory, self.placeholders)
             self.graphs[start] = (instructions, blocks, successors, sorted(blocks))
         return self.graphs[start]
@@ -201,13 +192,10 @@ class FunctionGraphs:
         return self.callee_routes[target]
 
     def find_callee_route(self, target):
-        index = bisect.bisect_left(self.functions, target)
-        if index >= len(self.functions) or self.functions[index] != target:
+        start, end = self.image.function_bounds(target) or (None, None)
+        if start != target or end - target > callee_size_limit:
             return None
-        end = self.functions[index + 1] if index + 1 < len(self.functions) else self.end
-        if end - target > callee_size_limit:
-            return None
-        blocks, successors = control_flow(self.instructions(target, end), target, end, self.memory, self.placeholders)
+        blocks, successors = control_flow(list(self.instructions(target, end)), target, end, self.memory, self.placeholders)
         exits = {leader for leader, body in blocks.items() if ends_in_return(body)}
         route = shortest_path(successors, target, exits) if exits else None
         return (blocks, route) if route else None

@@ -1,13 +1,12 @@
 import struct
 from collections import defaultdict
 
-from extract.binary.arm64 import disassemble, operands
-from extract.binary.swiftstring import small_string
+from extract.binary.arm64 import call_mnemonics, disassemble, operands, taken_addresses
+from extract.binary.swiftstring import long_string_header, small_string
 
 literal_function_limit = 48
 minimum_implementations = 2
 maximum_implementations = 32
-direct_calls = ("bl", "blr", "blraa", "blraaz")
 
 
 def signed_pointers(memory, image):
@@ -17,14 +16,9 @@ def signed_pointers(memory, image):
             continue
         data = memory.read(address, size) or b""
         for offset in range(0, len(data) - 7, 8):
-            raw = struct.unpack_from("<Q", data, offset)[0]
-            is_authenticated = raw >> 63
-            uses_address_diversity = (raw >> 50) & 1
-            uses_key_b = (raw >> 51) & 1
-            if is_authenticated and uses_address_diversity and not uses_key_b:
-                target = memory.base + (raw & 0x3_FFFF_FFFF)
-                if image.in_text(target):
-                    found[(raw >> 34) & 0xFFFF].add(target)
+            signed = memory.signed_pointer(struct.unpack_from("<Q", data, offset)[0])
+            if signed and image.in_text(signed[1]):
+                found[signed[0]].add(signed[1])
     return found
 
 
@@ -32,11 +26,13 @@ def returned_literal(memory, image, function):
     bounds = image.function_bounds(function)
     if not bounds or bounds[1] - bounds[0] > literal_function_limit * 4:
         return None
-    constants, pages, found = {}, {}, []
-    for instruction in disassemble(memory.read(bounds[0], bounds[1] - bounds[0]), bounds[0]):
+    body = list(disassemble(memory.read(bounds[0], bounds[1] - bounds[0]), bounds[0]))
+    addresses = {instruction.address: address for instruction, address in taken_addresses(body) if instruction.mnemonic == "add"}
+    constants, found = {}, []
+    for instruction in body:
         parts = operands(instruction)
         mnemonic = instruction.mnemonic
-        if mnemonic in direct_calls:
+        if mnemonic in call_mnemonics:
             return None
         register = parts[0].replace("w", "x", 1) if parts and parts[0][:1] in "wx" else None
         if mnemonic in ("mov", "movz") and len(parts) == 2 and parts[1].startswith("#"):
@@ -44,10 +40,8 @@ def returned_literal(memory, image, function):
         elif mnemonic == "movk" and register in constants:
             shift = int(parts[2].split("#")[1], 0) if len(parts) > 2 else 0
             constants[register] = ((constants[register] & ~(0xFFFF << shift)) | (int(parts[1][1:], 0) << shift)) & 0xFFFF_FFFF_FFFF_FFFF
-        elif mnemonic == "adrp":
-            pages[register] = int(parts[1][1:], 0)
-        elif mnemonic == "add" and len(parts) == 3 and parts[2].startswith("#") and parts[1] in pages:
-            text = memory.cstring(pages[parts[1]] + int(parts[2][1:], 0) + 0x20, 512)
+        elif instruction.address in addresses:
+            text = memory.cstring(addresses[instruction.address] + long_string_header, 512)
             if len(text) > 15 and text.isprintable():
                 found.append(text)
             continue

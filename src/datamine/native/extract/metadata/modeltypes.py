@@ -23,12 +23,12 @@ def string_array(target, getter):
     if not runner.run(getter, 80000):
         return None
     array = runner.reg(0)
-    count = runner.u64(array + 16)
+    count = runner.read64(array + 16)
     if not 0 < count < 64:
         return []
     values = []
     for stride in string_array_strides:
-        values = [runner.string(runner.u64(array + 32 + stride * index), runner.u64(array + 40 + stride * index)) for index in range(count)]
+        values = [runner.string(runner.read64(array + 32 + stride * index), runner.read64(array + 40 + stride * index)) for index in range(count)]
         if all(values):
             return values
     return values

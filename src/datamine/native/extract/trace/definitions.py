@@ -1,11 +1,9 @@
-import json
 from collections import defaultdict
 
 from extract.binary.callsites import call_sites
-from extract.binary.swiftstring import decode_string
+from extract.binary.swiftstring import decode_string, string_argument_registers
 from extract.trace.walker import Walker
 
-string_argument_registers = (0, 2, 4, 6)
 minimum_sites = 3
 minimum_known_literals = 2
 paths_per_site = 4
@@ -43,14 +41,27 @@ def definition_targets(target, vocabulary):
     return found
 
 
+class DefinitionWalker(Walker):
+    def __init__(self, target, constructors):
+        super().__init__(target)
+        self.constructors = constructors
+
+    def step_call(self, emulator, instruction, mnemonic, function, record_site, depth):
+        if depth or instruction.address != record_site or instruction.operands[0].imm not in self.constructors:
+            super().step_call(emulator, instruction, mnemonic, function, record_site, depth)
+            return
+        texts = {f"x{low}": self.values.text(emulator, low) for low in string_argument_registers}
+        self.results.append({register: text for register, text in texts.items() if text and "{" not in text})
+        self.placeholder_registers(emulator, "definition")
+
+
 def definitions(target, vocabulary):
-    walker = Walker(target)
     targets = definition_targets(target, vocabulary)
-    walker.record_targets = set(targets)
+    walker = DefinitionWalker(target, targets)
     summary = []
     for callee, sites in targets.items():
         for site, _ in sites:
-            function = walker.graphs.bounds(site)[0]
+            function = target.image.function_at(site)
             blocks, paths = walker.graphs.paths_to_site(function, site, limit=paths_per_site)
 
             def run():
@@ -58,7 +69,7 @@ def definitions(target, vocabulary):
                     walker.run_blocks(walker.new_emulator(), blocks, trail, function, site)
 
             merged = {}
-            for row in walker.collect(run):
-                merged.update(json.loads(row["arg"]))
+            for arguments in walker.collect(run):
+                merged.update(arguments)
             summary.append({"image": target.name, "constructor": hex(callee), "site": hex(site), "args": merged})
     return summary

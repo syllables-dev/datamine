@@ -1,3 +1,5 @@
+from extract.trace import methodsource
+
 substring_evidence_length = 6
 
 
@@ -24,29 +26,29 @@ def catalog_items(catalog):
             found[("type", member, raw)] = raw
     for host in catalog["hosts"]:
         found[("host", host, "")] = host
-    for request in catalog.get("requests", []):
-        if request.get("category") != "api":
+    for request in catalog["requests"]:
+        if request["category"] != "api":
             continue
         key = f"{request['method'] or '?'} {request['host'] or '{host}'}{request['path']}"
         found[("request", key, "")] = max(request["path"].split("{x}"), key=len).strip("/") or request["path"]
         for name in request["params"]:
             found[("request-param", key, name)] = name.split("[")[0] if "{" in name else name
-        if request.get("methodSource") == "MusicDataRequest.Method":
+        if request["methodSource"] == methodsource.from_enum:
             found[("method", f"{request['host'] or '{host}'}{request['path']}", request["method"])] = found[("request", key, "")]
-    for path, record in catalog.get("callerRequests", {}).items():
+    for path, record in catalog["callerRequests"].items():
         found[("caller-request", path, "")] = path.rsplit("/", 1)[-1]
         for name, values in record["params"].items():
             for value in values:
                 found[("caller-param", path, f"{name}={value}")] = value
-    for name, values in catalog.get("enums", {}).items():
+    for name, values in catalog["enums"].items():
         for value in values:
             found[("enum", name, value)] = value
-    for name, flag in catalog.get("featureFlags", {}).items():
+    for name, flag in catalog["featureFlags"].items():
         feature = name.split("/", 1)[-1]
         found[("flag", name, "")] = feature
         if "declared" in flag:
             found[("flag-state", name, flag_state(flag["declared"]))] = feature
-    for name, calls in catalog.get("definitions", {}).items():
+    for name, calls in catalog["definitions"].items():
         for arguments in calls:
             if arguments.get("x0"):
                 found[("definition", name.split(":")[0], arguments["x0"])] = arguments["x0"]
@@ -55,9 +57,9 @@ def catalog_items(catalog):
 
 def covered_values(catalog):
     values = set()
-    for enum_values in catalog.get("enums", {}).values():
+    for enum_values in catalog["enums"].values():
         values.update(enum_values)
-    for calls in catalog.get("definitions", {}).values():
+    for calls in catalog["definitions"].values():
         values.update(arguments["x0"] for arguments in calls if arguments.get("x0"))
     return values
 
@@ -69,9 +71,9 @@ def unqualified(name):
 def moved_types(old_catalog, new_catalog):
     new_keysets = {tuple(sorted(keys)) for keys in new_catalog["codingKeys"].values()}
     moved = {name for name, keys in old_catalog["codingKeys"].items() if name not in new_catalog["codingKeys"] and tuple(sorted(keys)) in new_keysets}
-    new_enums = new_catalog.get("enums", {})
+    new_enums = new_catalog["enums"]
     new_enum_shapes = {(unqualified(name), tuple(sorted(values))) for name, values in new_enums.items()}
-    moved |= {name for name, values in old_catalog.get("enums", {}).items() if name not in new_enums and (unqualified(name), tuple(sorted(values))) in new_enum_shapes}
+    moved |= {name for name, values in old_catalog["enums"].items() if name not in new_enums and (unqualified(name), tuple(sorted(values))) in new_enum_shapes}
     return moved
 
 
@@ -95,8 +97,6 @@ def still_present(evidence, strings):
 
 def compare(old_catalog, new_catalog, new_strings, symbol_texts):
     old, new = catalog_items(old_catalog), catalog_items(new_catalog)
-    if "featureFlags" not in old_catalog:
-        new = {item: evidence for item, evidence in new.items() if not item[0].startswith("flag")}
     moved = moved_types(old_catalog, new_catalog)
     lost = [item for item in old if item not in new and not (item[0] in ("key", "enum") and item[1] in moved)]
     gained = [item for item in new if item not in old]

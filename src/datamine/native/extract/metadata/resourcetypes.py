@@ -14,14 +14,12 @@ def member_of(symbol):
 
 def run_static_getter(target, address):
     runner = FunctionRunner(target)
-    result = runner.alloc(64)
-    runner.set_reg(8, result)
     if not runner.run(address, 50000):
         return None
     direct = runner.string(runner.reg(0), runner.reg(1))
     if direct is not None:
         return direct, runner.reg(2) & 1
-    return runner.string(runner.u64(result), runner.u64(result + 8)), runner.u64(result + 16) & 1
+    return runner.string(runner.read64(runner.result), runner.read64(runner.result + 8)), runner.read64(runner.result + 16) & 1
 
 
 def resource_types(target, symbols_path):

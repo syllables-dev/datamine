@@ -1,45 +1,26 @@
-from extract.metadata.runner import FunctionRunner
-from extract.metadata.swiftmeta import SwiftMetadata
+from extract.metadata.runner import run_getter
+from extract.metadata.swiftmeta import SwiftMetadata, coding_key_protocol, raw_representable_protocol
 
 getter_steps = 5000
 
 
-def conforms_to(conformance, readable, mangled):
-    name = str(conformance["protocol_name"])
-    return name.endswith(readable) or name == mangled
-
-
 def string_value(target, getter, case):
-    runner = FunctionRunner(target)
-    slot = runner.alloc(16)
-    runner.write64(slot, case)
-    runner.set_reg(0, case)
-    runner.set_reg(20, slot)
-    if not runner.run(getter, getter_steps):
-        return None
-    return runner.string(runner.reg(0), runner.reg(1))
+    runner = run_getter(target, getter, case, getter_steps)
+    return runner.string(runner.reg(0), runner.reg(1)) if runner else None
 
 
 def raw_value(target, getter, case):
-    runner = FunctionRunner(target)
-    slot = runner.alloc(16)
-    result = runner.alloc(32)
-    runner.write64(slot, case)
-    runner.set_reg(0, case)
-    runner.set_reg(20, slot)
-    runner.set_reg(8, result)
-    if not runner.run(getter, getter_steps):
+    runner = run_getter(target, getter, case, getter_steps)
+    if not runner:
         return None
-    value = runner.string(runner.u64(result), runner.u64(result + 8))
+    value = runner.string(runner.read64(runner.result), runner.read64(runner.result + 8))
     return value if value is not None else runner.string(runner.reg(0), runner.reg(1))
 
 
 def coding_keys(target):
     meta = SwiftMetadata(target.memory, target.image)
     rows, failures = [], []
-    for conformance in meta.conformances():
-        if not conforms_to(conformance, "Swift.CodingKey", "_$ss9CodingKeyMp"):
-            continue
+    for conformance in meta.conformances_to(coding_key_protocol):
         getter = meta.getter_witness(conformance, "11stringValue")
         if getter is None and len(conformance["witnesses"]) > 2:
             getter = conformance["witnesses"][2][1]
@@ -66,9 +47,7 @@ def coding_keys(target):
 def raw_values(target):
     meta = SwiftMetadata(target.memory, target.image)
     rows = []
-    for conformance in meta.conformances():
-        if not conforms_to(conformance, "RawRepresentable", "_$sSYMp"):
-            continue
+    for conformance in meta.conformances_to(raw_representable_protocol):
         getter = meta.getter_witness(conformance, "8rawValue")
         cases = meta.conformance_enum_cases(conformance)
         if not cases or getter is None:

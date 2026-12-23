@@ -157,6 +157,12 @@ class SharedCache(Memory):
             return None
         return self.base + (raw & cache_pointer_mask)
 
+    def signed_pointer(self, raw):
+        is_authenticated, uses_address_diversity, uses_key_b = raw >> 63, (raw >> 50) & 1, (raw >> 51) & 1
+        if is_authenticated and uses_address_diversity and not uses_key_b:
+            return (raw >> 34) & 0xFFFF, self.pointer(raw)
+        return None
+
     def images(self):
         with open(self.main, "rb") as handle:
             handle.seek(self.images_offset)

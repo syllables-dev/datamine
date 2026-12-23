@@ -1,11 +1,10 @@
-import glob
 import os
 import re
 from collections import defaultdict
 
-from extract.files import read_json
 from extract.strings.inventory import drop_splices
 from extract.trace.merge import merge
+from extract.trace.urlapis import api_kind
 from extract.usage.concrete import caller_requests
 
 parameter_shape = re.compile(r"^[a-z][a-zA-Z]*(\[[a-z0-9][a-z0-9:.\-]*\])?$")
@@ -22,19 +21,6 @@ derived_evidence = "MusicKit path prefix + query templates + executed model keys
 
 def is_clean(value):
     return isinstance(value, str) and "{" not in value and value.strip() == value and value != ""
-
-
-def output(out_dir, name):
-    return read_json(os.path.join(out_dir, name))
-
-
-def read_traces(out_dir):
-    sites, requests = [], []
-    for path in glob.glob(os.path.join(out_dir, "requests", "*.json")):
-        data = read_json(path)
-        sites.extend(data["sites"])
-        requests.extend(data["requests"])
-    return sites, requests
 
 
 def coding_keys_by_type(types):
@@ -64,16 +50,16 @@ def observed_calls(sites):
     params = defaultdict(lambda: {"values": set(), "images": set(), "templates": set()})
     paths, mappings, headers = defaultdict(set), defaultdict(set), defaultdict(set)
     for row in sites:
-        api = row["api"]
+        kind = api_kind(row["api"])
         for observed in row["observed"]:
             name, value, argument = observed.get("name"), observed.get("value"), observed.get("arg")
-            if "mapPropertyKey" in api:
+            if kind == "mapping":
                 if is_clean(value):
                     mappings[row["image"]].add(f"{name}={value}")
-            elif "HTTPHeaderField" in api:
+            elif kind == "header":
                 if is_clean(value):
                     headers[value].add(row["image"])
-            elif "QueryItem" in api or "queryItem" in api or "initWithName" in api:
+            elif kind == "query":
                 if is_clean(name) and parameter_shape.match(name):
                     params[name]["images"].add(row["image"])
                     params[name]["values"].add(value if is_clean(value) else "{dynamic}")
@@ -195,16 +181,17 @@ def feature_flags(rows):
     return dict(sorted(flags.items()))
 
 
-def assemble(out_dir):
-    types = output(out_dir, "types.json")
-    resource_types = output(out_dir, "resourcetypes.json")
-    model_types = output(out_dir, "modeltypes.json")
-    properties = output(out_dir, "properties.json")
-    definition_rows = output(out_dir, "definitions.json")
-    apiuse = output(out_dir, "apiuse.json")
-    sites, traced = read_traces(out_dir)
+def assemble(workspace):
+    types = workspace.read("types")
+    resource_types = workspace.read("resourcetypes")
+    model_types = workspace.read("modeltypes")
+    properties = workspace.read("properties")
+    definition_rows = workspace.read("definitions")
+    traces = workspace.traces()
+    sites = [site for trace in traces for site in trace["sites"]]
+    traced = [record for trace in traces for record in trace["requests"]]
     anchors = known_anchors(types, resource_types, definition_rows)
-    inventory = {image: sorted(drop_splices(set(strings), anchors)) for image, strings in output(out_dir, "inventory.json").items()}
+    inventory = {image: sorted(drop_splices(set(strings), anchors)) for image, strings in workspace.read("inventory").items()}
     coding = coding_keys_by_type(types)
     params, paths, mappings, headers = observed_calls(sites)
     hosts, inventory_paths, inventory_params = inventory_matches(inventory)
@@ -218,9 +205,9 @@ def assemble(out_dir):
     add_domains(params, enums, definitions)
     member_types = {row["member"]: row["rawValue"] for row in resource_types if row.get("member")}
     return {
-        "requests": merge([dict(record) for record in traced]),
+        "requests": merge(traced),
         "derivedRequests": derived_requests(coding, model_types, definitions, params, properties),
-        "callerRequests": caller_requests(apiuse, properties, member_types),
+        "callerRequests": caller_requests(workspace.read("apiuse"), properties, member_types),
         "enums": enums,
         "definitions": dict(sorted(definitions.items())),
         "resourceTypes": member_types,
@@ -232,6 +219,6 @@ def assemble(out_dir):
         "hosts": {host: sorted(images) for host, images in sorted(hosts.items())},
         "headers": {name: sorted(images) for name, images in sorted(headers.items())},
         "fieldMappings": {image: sorted(values) for image, values in sorted(mappings.items())},
-        "featureFlags": feature_flags(output(out_dir, "featureflags.json")),
+        "featureFlags": feature_flags(workspace.read("featureflags")),
         "unexplained": {"params": {name: sorted(inventory_params[name]) for name in unexplained_params}, "kebab": unexplained_kebab},
     }

@@ -21,7 +21,7 @@ property_factory = re.compile(r"PartialA\d+PropertyC")
 def strings_near(runner, pointer, span=0x80):
     found = []
     for offset in range(0, span, 8):
-        text = runner.string(runner.u64(pointer + offset), runner.u64(pointer + offset + 8))
+        text = runner.string(runner.read64(pointer + offset), runner.read64(pointer + offset + 8))
         if text and text not in found:
             found.append(text)
     return found
@@ -44,7 +44,7 @@ def query_keys(target, getter):
     runner = FunctionRunner(target)
     keys = []
     if runner.run(getter, 60000):
-        keys = strings_near(runner, runner.reg(0)) or strings_near(runner, runner.u64(runner.reg(0)))
+        keys = strings_near(runner, runner.reg(0)) or strings_near(runner, runner.read64(runner.reg(0)))
     if not keys:
         keys = [text for name, text in runner.call_strings if property_factory.search(name) and text][:1]
     return keys
